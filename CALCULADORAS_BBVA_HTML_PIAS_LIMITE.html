@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suite de Simuladores Financieros | Estilo Corporativo BBVA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            bbva: {
+              navy: '#072146',
+              core: '#004481',
+              medium: '#1464A5',
+              light: '#2DCCCD',
+              aqua: '#5BBEFF',
+              bg: '#F4F4F4',
+              border: '#D3D3D3',
+              text: '#121212',
+              muted: '#666666',
+              green: '#277A3E',
+              greenBg: '#EBF5EE',
+              red: '#B92A45',
+              redBg: '#FBECEE',
+              amber: '#8F5B00',
+              amberBg: '#FEF6E6'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F4F4F4;
+      color: #121212;
+      font-family: 'Inter', sans-serif;
+    }
+    .bbva-card {
+      background: #FFFFFF;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(7, 33, 70, 0.06);
+      border: 1px solid #E5E7EB;
+    }
+    .bbva-input-group label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #072146;
+      margin-bottom: 0.35rem;
+    }
+    .bbva-input {
+      width: 100%;
+      background-color: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-bottom: 2px solid #1464A5;
+      border-radius: 4px 4px 0 0;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #004481;
+      transition: all 0.2s ease;
+    }
+    .bbva-input:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      border-color: #1464A5;
+      border-bottom-color: #2DCCCD;
+      box-shadow: 0 2px 6px rgba(20, 100, 165, 0.12);
+    }
+    .tab-btn {
+      position: relative;
+      padding: 1rem 1.25rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.75);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover {
+      color: #FFFFFF;
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+    .tab-btn.active {
+      color: #FFFFFF;
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background-color: #2DCCCD;
+    }
+    .tooltip-trigger {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: #E2E8F0;
+      color: #072146;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: help;
+      margin-left: 6px;
+      flex-shrink: 0;
+    }
+    .tooltip-trigger:hover .tooltip-box {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .tooltip-box {
+      position: absolute;
+      bottom: 135%;
+      right: 0;
+      width: 240px;
+      background-color: #072146;
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 400;
+      line-height: 1.4;
+      padding: 0.6rem 0.75rem;
+      border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(4px);
+      transition: all 0.15s ease;
+      z-index: 50;
+      pointer-events: none;
+    }
+    .segmented-btn {
+      flex: 1;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .segmented-btn.active {
+      background-color: #004481;
+      color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+    .segmented-btn:not(.active) {
+      color: #475569;
+    }
+    .segmented-btn:not(.active):hover {
+      background-color: #E2E8F0;
+    }
+    .kpi-highlight {
+      background: linear-gradient(135deg, #072146 0%, #004481 100%);
+      color: #FFFFFF;
+    }
+    /* Hide scrollbar for tabs on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  
+    @page { size: A4 portrait; margin: 10mm; }
+    @media print {
+      html, body { margin: 0 !important; padding: 0 !important; min-height: 0 !important; background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { display: block !important; }
+      header { position: static !important; box-shadow: none !important; }
+      header nav, header button, .tooltip-trigger { display: none !important; }
+      main { padding: 8px 0 !important; max-width: none !important; width: 100% !important; }
+      footer { margin-top: 8px !important; padding: 6px 0 !important; }
+      .tab-panel.hidden { display: none !important; }
+      .bbva-card, .kpi-highlight { box-shadow: none !important; break-inside: avoid; }
+      .bbva-input { padding: 3px 6px !important; }
+      .grid { gap: 8px !important; }
+      .bbva-card, .kpi-highlight { padding: 10px !important; }
+      h2 { font-size: 18px !important; }
+      #print-sheet { transform-origin: top left; }
+    }
+  
+    .suite-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); width: 100%; gap: 2px; }
+    .suite-tabs .tab-btn { display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal; min-width: 0; padding: 12px 5px; font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; }
+    .suite-tabs .tab-btn svg { flex-shrink: 0; }
+    @media (max-width: 1000px) { .suite-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .suite-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } header { position: static !important; } }
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<style>.n-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}.n-table th:first-child,.n-table td:first-child{width:40%;text-align:left}.n-table th{background:#072146;color:white;padding:6px;text-align:right}.n-table td{padding:3px 6px;border-bottom:1px solid #dbe3ed;text-align:right;overflow-wrap:anywhere}.n-table .bbva-input{padding:3px 5px;font-size:12px;text-align:right}.n-table input[type=text]{text-align:left}.n-table .n-section td{background:#1464a5;color:white;font-weight:bold;text-align:left}.n-table .n-total td{background:#eaf3fa;color:#072146;font-weight:bold}.n-result{color:#004481}@media screen and (max-width:600px){.n-table{min-width:650px}}@media print{.n-table{font-size:9px}.n-table td{padding:1px 3px}.n-table .bbva-input{font-size:9px;padding:1px 3px}.n-table th{padding:3px}}</style><style>#panel-hipoteca .layout{display:grid;grid-template-columns: 1fr 1.2fr;gap:18px}#panel-hipoteca .card{background:white;border:1px solid #dce1e6;border-radius:6px;padding:16px;margin-bottom:14px}#panel-hipoteca .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#panel-hipoteca label{display:block;font-weight:bold;font-size:12px}#panel-hipoteca input:not([type=checkbox]),#panel-hipoteca select{width:100%;padding:10px;margin:5px 0 8px;border:1px solid #cbd5e1;border-bottom:2px solid #1464a5;background:#f8fafc;color:#004481;font-size:15px}#panel-hipoteca input[type=checkbox]{accent-color:#004481}#panel-hipoteca .kpi{background:#004481;color:white;padding:16px;border-radius:5px}#panel-hipoteca .kpi small{color:#5bbeff}#panel-hipoteca .big{font-size:27px;font-weight:bold;margin-top:8px}#panel-hipoteca .green{color:#277a3e}#panel-hipoteca .red{color:#b92a45}#panel-hipoteca .muted{font-size:11px;color:#666;line-height:1.5}#panel-hipoteca table{width:100%;border-collapse:collapse;font-size:12px}#panel-hipoteca td,#panel-hipoteca th{padding:9px 4px;border-bottom:1px solid #ddd;text-align:right}#panel-hipoteca td:first-child,#panel-hipoteca th:first-child{text-align:left}#panel-hipoteca th{background:#eaf3fa}#panel-hipoteca footer{font-size:11px;color:#666;padding:15px}#panel-hipoteca [hidden]{display:none!important}#panel-hipoteca h2{font-size:17px;font-weight:700;margin:0 0 12px;border-bottom:1px solid #ddd;padding-bottom:10px}#panel-hipoteca .layout{align-items:start}#panel-hipoteca .grid{margin-bottom:12px}#panel-hipoteca .card{margin-top:8px}@media(max-width:760px){#panel-hipoteca .layout{grid-template-columns:1fr}}</style></head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER CORPORATIVO -->
+  <header class="bg-bbva-navy text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-4 border-b border-white/10 gap-3">
+        <div class="flex items-center gap-4">
+          <!-- Logotipo tipográfico institucional -->
+          <div class="flex items-baseline tracking-tighter select-none">
+            <span class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">BBVA</span>
+          </div>
+          <div class="h-6 w-px bg-white/20"></div>
+          <div>
+            <h1 class="text-base sm:text-lg font-semibold text-white leading-tight">Suite de Simuladores Financieros</h1>
+            <p class="text-xs text-bbva-aqua">Herramientas de cálculo de financiación, amortización y rentabilidad</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 self-start md:self-auto">
+          <button onclick="printCurrentTab()" class="text-xs font-semibold bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded">Imprimir</button>
+          <button id="export-pdf-btn" onclick="exportCurrentTabPDF()" class="text-xs font-semibold bg-bbva-medium hover:bg-bbva-core text-white px-3 py-1.5 rounded">Exportar a PDF</button>
+          <button type="button" onclick="saveSimulation()" class="text-xs font-semibold bg-bbva-medium hover:bg-bbva-core text-white px-3 py-1.5 rounded">Guardar</button>
+          <button type="button" onclick="document.getElementById('simulation-file').click()" class="text-xs font-semibold bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded">Recuperar</button>
+          <input id="simulation-file" type="file" accept=".json,application/json" hidden onchange="recoverSimulation(this)">
+
+          <button onclick="resetCurrentTab()" class="text-xs font-semibold bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            Valores de ejemplo
+          </button>
+          <button onclick="clearCurrentTab()" class="text-xs font-semibold bg-transparent hover:bg-white/10 border border-white/25 text-white px-3 py-1.5 rounded transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <!-- NAVEGACIÓN POR PESTAÑAS -->
+      <nav class="suite-tabs" aria-label="Calculadoras">
+        <button id="tab-btn-cuota" onclick="switchTab('cuota')" class="tab-btn active flex items-center gap-2">
+          <svg class="w-4 h-4 text-bbva-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+          1. Cuota de Préstamo
+        </button>
+        <button id="tab-btn-amortizacion" onclick="switchTab('amortizacion')" class="tab-btn flex items-center gap-2">
+          <svg class="w-4 h-4 text-bbva-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg>
+          2. Amortización Anticipada
+        </button>
+        <button id="tab-btn-comparador" onclick="switchTab('comparador')" class="tab-btn flex items-center gap-2">
+          <svg class="w-4 h-4 text-bbva-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+          3. Comparador y Refinanciación
+        </button>
+        <button id="tab-btn-hipoteca" onclick="switchTab('hipoteca')" class="tab-btn">4. Calculadora Hipotecaria</button>
+        <button id="tab-btn-rentabilidad" onclick="switchTab('rentabilidad')" class="tab-btn flex items-center gap-2">
+          <svg class="w-4 h-4 text-bbva-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+          5. Rentabilidad
+        </button>
+      <button id="tab-btn-nominas" onclick="switchTab('nominas')" class="tab-btn">6. Calculadora de Nóminas</button><button id="tab-btn-pias" onclick="switchTab('pias')" class="tab-btn">7. Calculadora PIAS</button></nav>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 1: CALCULADORA DE CUOTA DE PRÉSTAMO               -->
+    <!-- ========================================================= -->
+    <section id="panel-cuota" class="tab-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-gray-300 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-bbva-medium">Financiación a tipo fijo</span>
+          <h2 class="text-2xl font-bold text-bbva-navy">Calculadora de Cuota de Préstamo</h2>
+        </div>
+        <p class="text-xs text-bbva-muted mt-1 sm:mt-0">Cuotas mensuales constantes con tipo de interés fijo (TIN).</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Panel de entradas -->
+        <div class="lg:col-span-5 bbva-card p-6 space-y-5">
+          <h3 class="text-base font-bold text-bbva-navy border-b border-gray-200 pb-2.5 flex items-center gap-2">
+            <span class="w-2 h-5 bg-bbva-medium rounded-sm inline-block"></span>
+            Parámetros del Préstamo
+          </h3>
+
+          <div class="bbva-input-group">
+            <label for="c_importe">
+              <span>Importe del préstamo (€)</span>
+              <span class="tooltip-trigger">?
+                <span class="tooltip-box">Capital nominal solicitado al inicio de la operación.</span>
+              </span>
+            </label>
+            <input type="number" id="c_importe" class="bbva-input" step="100" min="0" value="15000" oninput="calcCuota()">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bbva-input-group">
+              <label for="c_tin">
+                <span>Tipo interés anual (TIN %)</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Introduce 5 para un TIN del 5 %.</span>
+                </span>
+              </label>
+              <input type="number" id="c_tin" class="bbva-input" step="0.05" min="0" value="5.00" oninput="calcCuota()">
+            </div>
+
+            <div class="bbva-input-group">
+              <label for="c_plazo">
+                <span>Plazo (meses)</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Número de mensualidades de devolución (ej. 60 para 5 años).</span>
+                </span>
+              </label>
+              <input type="number" id="c_plazo" class="bbva-input" step="1" min="1" value="60" oninput="calcCuota()">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bbva-input-group">
+              <label for="c_comision">
+                <span>Comisión apertura (%)</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Porcentaje sobre el capital. Introduce 1 para el 1 %. Se calcula sobre el importe solicitado; puede financiarse o pagarse al inicio.</span>
+                </span>
+              </label>
+              <input type="number" id="c_comision" class="bbva-input" step="0.1" min="0" value="1.00" oninput="calcCuota()">
+              <label for="c_comision_fin" class="mt-2">¿Financiar comisión de apertura?</label><select id="c_comision_fin" class="bbva-input" onchange="calcCuota()"><option value="no">No · al inicio</option><option value="si">Sí · en cuotas</option></select>
+            </div>
+
+            <div class="bbva-input-group">
+              <label for="c_gastos">
+                <span>Otros gastos (€)</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Importe fijo financiable o pagadero al inicio (estudio, notaría, etc.).</span>
+                </span>
+              </label>
+              <input type="number" id="c_gastos" class="bbva-input" step="10" min="0" value="150" oninput="calcCuota()">
+              <label for="c_gastos_fin" class="mt-2">¿Financiar otros gastos?</label><select id="c_gastos_fin" class="bbva-input" onchange="calcCuota()"><option value="no">No · al inicio</option><option value="si">Sí · en cuotas</option></select>
+            </div>
+          </div>
+
+          <!-- Supuestos -->
+          <div class="bg-slate-50 border-l-4 border-bbva-medium p-3.5 rounded-r text-xs text-slate-600 space-y-1.5">
+            <p class="font-bold text-bbva-navy">Supuestos metodológicos:</p>
+            <ul class="list-disc pl-4 space-y-1">
+              <li>TIN fijo, pagos mensuales vencidos, sin carencia ni amortizaciones anticipadas.</li>
+              <li>Los gastos financiados se suman al capital y devengan intereses; los demás se pagan al inicio.</li>
+              <li>El coste total no es una TAE; el plazo se introduce en meses completos.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Panel de resultados -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- KPIs Principales -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="kpi-highlight rounded-md p-5 shadow-md flex flex-col justify-center text-center">
+              <div class="flex flex-col items-center gap-2">
+                <span class="text-xs uppercase tracking-wider text-bbva-aqua font-semibold">Cuota mensual estimada</span>
+                <span class="text-sm font-semibold bg-white/15 px-3 py-1 rounded text-white" id="c_res_num_cuotas_badge">60 cuotas</span>
+              </div>
+              <div class="my-2">
+                <span id="c_res_cuota" class="text-3xl sm:text-4xl font-extrabold tracking-tight">283,07 €</span>
+                <span class="text-xs text-white/80 block mt-1">Mensualidad constante</span>
+              </div>
+            </div>
+
+            <div class="bbva-card p-5 flex flex-col justify-between border-t-4 border-t-bbva-light">
+              <span class="text-xs uppercase tracking-wider text-bbva-muted font-semibold">Importe neto recibido</span>
+              <div class="my-2">
+                <span id="c_res_neto" class="text-2xl sm:text-3xl font-bold text-bbva-navy">14.700,00 €</span>
+                <span class="text-xs text-bbva-muted block mt-1">Capital solicitado menos gastos iniciales</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabla Desglosada + Gráfico -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+            <div class="md:col-span-7 bbva-card p-5">
+              <h4 class="text-sm font-bold text-bbva-navy uppercase tracking-wider mb-3">Desglose Financiero Completo</h4>
+              <div class="divide-y divide-gray-100 text-sm">
+                <div class="py-2 flex justify-between">
+                  <span class="text-slate-600">Número de cuotas</span>
+                  <span id="c_res_cuotas" class="font-semibold text-bbva-navy">60</span>
+                </div>
+                <div class="py-2 flex justify-between">
+                  <span class="text-slate-600">Comisión de apertura (€)</span>
+                  <span id="c_res_comision" class="font-semibold text-slate-800">150,00 €</span>
+                </div>
+                <div class="py-2 flex justify-between">
+                  <span class="text-slate-600">Otros gastos (€)</span>
+                  <span id="c_res_otros" class="font-semibold text-slate-800">150,00 €</span>
+                </div>
+                <div class="py-2 flex justify-between bg-slate-50 px-2 rounded">
+                  <span class="font-medium text-bbva-navy">Gastos pagados al inicio (€)</span>
+                  <span id="c_res_gastos_tot" class="font-bold text-bbva-core">300,00 €</span>
+                </div><div class="py-2 flex justify-between gap-2"><span>Gastos financiados</span><b id="c_res_fin">—</b></div><div class="py-2 flex justify-between gap-2"><span>Capital financiado</span><b id="c_res_capfin">—</b></div>
+                <div class="py-2 flex justify-between">
+                  <span class="text-slate-600">Total de cuotas (€)</span>
+                  <span id="c_res_tot_cuotas" class="font-semibold text-slate-800">16.984,11 €</span>
+                </div>
+                <div class="py-2 flex justify-between">
+                  <span class="text-slate-600">Intereses totales (€)</span>
+                  <span id="c_res_intereses" class="font-semibold text-bbva-medium">1.984,11 €</span>
+                </div>
+                <div class="py-2.5 flex justify-between bg-blue-50/70 px-2 rounded">
+                  <span class="font-bold text-bbva-navy">Coste total (intereses + gastos)</span>
+                  <span id="c_res_coste_tot" class="font-bold text-bbva-navy">2.284,11 €</span>
+                </div>
+                <div class="py-2.5 flex justify-between">
+                  <span class="font-bold text-slate-800">Desembolso total (€)</span>
+                  <span id="c_res_desembolso" class="font-extrabold text-bbva-core">17.284,11 €</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gráfico Donut -->
+            <div class="md:col-span-5 bbva-card p-5 flex flex-col items-center justify-center">
+              <h4 class="text-xs font-bold text-bbva-navy uppercase tracking-wider mb-3 text-center">Estructura del Desembolso Total</h4>
+              <div class="w-44 h-44 relative">
+                <canvas id="chartCuota"></canvas>
+              </div>
+              <div class="mt-4 w-full space-y-1.5 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-bbva-navy"></span>Capital</span>
+                  <span id="c_pct_cap" class="font-semibold">86,8%</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-bbva-medium"></span>Intereses</span>
+                  <span id="c_pct_int" class="font-semibold">11,5%</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-bbva-light"></span>Comisión y gastos</span>
+                  <span id="c_pct_gas" class="font-semibold">1,7%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 2: AMORTIZACIÓN ANTICIPADA DE PRÉSTAMO             -->
+    <!-- ========================================================= -->
+    <section id="panel-amortizacion" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-gray-300 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-bbva-medium">Cancelación parcial de capital</span>
+          <h2 class="text-2xl font-bold text-bbva-navy">Calculadora de Amortización Anticipada</h2>
+        </div>
+        <p class="text-xs text-bbva-muted mt-1 sm:mt-0">Calcula el ahorro en intereses al reducir cuota o plazo.</p>
+      </div>
+
+      <!-- Alerta de validación -->
+      <div id="a_alert" class="hidden bg-bbva-redBg border-l-4 border-bbva-red text-bbva-red p-4 rounded text-sm font-medium flex items-center gap-3">
+        <svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+        <span id="a_alert_msg"></span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Entradas -->
+        <div class="lg:col-span-5 bbva-card p-6 space-y-4">
+          <h3 class="text-base font-bold text-bbva-navy border-b border-gray-200 pb-2.5 flex items-center gap-2">
+            <span class="w-2 h-5 bg-bbva-medium rounded-sm inline-block"></span>
+            Datos del Préstamo y Cancelación
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bbva-input-group">
+              <label for="a_imp_inicial">
+                <span>Importe inicial (€)</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Capital nominal concedido al inicio del préstamo.</span>
+                </span>
+              </label>
+              <input type="number" id="a_imp_inicial" class="bbva-input" step="1000" min="0" value="150000" oninput="calcAmortizacion()">
+            </div>
+
+            <div class="bbva-input-group">
+              <label for="a_imp_pendiente">
+                <span>Importe pendiente actual (€)</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Capital vivo pendiente de amortizar antes de la cancelación.</span>
+                </span>
+              </label>
+              <input type="number" id="a_imp_pendiente" class="bbva-input" step="500" min="0" value="125000" oninput="calcAmortizacion()">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bbva-input-group">
+              <label for="a_fecha_inicio">
+                <span>Fecha inicio préstamo</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Fecha de formalización o inicio de amortización.</span>
+                </span>
+              </label>
+              <input type="date" id="a_fecha_inicio" class="bbva-input" value="2023-01-15" oninput="calcAmortizacion()">
+            </div>
+
+            <div class="bbva-input-group">
+              <label for="a_fecha_calc">
+                <span>Fecha de cancelación</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Fecha en la que se realiza la amortización parcial.</span>
+                </span>
+              </label>
+              <input type="date" id="a_fecha_calc" class="bbva-input" value="2026-11-27" oninput="calcAmortizacion()">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bbva-input-group">
+              <label for="a_tin">
+                <span>Tipo interés (TIN %)</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Introduce 3,5 para un TIN del 3,5 %.</span>
+                </span>
+              </label>
+              <input type="number" id="a_tin" class="bbva-input" step="0.05" min="0" value="3.50" oninput="calcAmortizacion()">
+            </div>
+
+            <div class="bbva-input-group">
+              <label for="a_plazo_inicial">
+                <span>Plazo inicial (meses)</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Duración total original del préstamo en meses (ej. 240 para 20 años).</span>
+                </span>
+              </label>
+              <input type="number" id="a_plazo_inicial" class="bbva-input" step="1" min="1" value="240" oninput="calcAmortizacion()">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bbva-input-group">
+              <label for="a_cancelar">
+                <span>Importe a cancelar (€)</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Cantidad de capital que deseas amortizar anticipadamente. Debe ser menor al capital pendiente.</span>
+                </span>
+              </label>
+              <input type="number" id="a_cancelar" class="bbva-input" step="500" min="0" value="15000" oninput="calcAmortizacion()">
+            </div>
+
+            <div class="bbva-input-group">
+              <label for="a_comision">
+                <span>Comisión cancelación (%)</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Porcentaje de comisión por amortización anticipada (ej. 0,5 para 0,5 %). Se abona aparte.</span>
+                </span>
+              </label>
+              <input type="number" id="a_comision" class="bbva-input" step="0.05" min="0" value="0.50" oninput="calcAmortizacion()">
+            </div>
+          </div>
+
+          <!-- Modalidad de amortización -->
+          <div class="pt-1">
+            <label class="block text-xs font-bold text-bbva-navy mb-2">Modalidad de amortización</label>
+            <div class="flex bg-slate-200 p-1 rounded-md gap-1">
+              <button type="button" id="btn-mod-cuota" onclick="setModalidad('Reducir cuota')" class="segmented-btn active">Reducir cuota</button>
+              <button type="button" id="btn-mod-plazo" onclick="setModalidad('Reducir plazo')" class="segmented-btn">Reducir plazo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resultados -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- KPI Ahorro Neto -->
+          <div class="kpi-highlight rounded-md p-6 shadow-md grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+            <div class="sm:col-span-2">
+              <span class="text-xs uppercase tracking-wider text-bbva-aqua font-semibold">Ahorro neto real (descontando gastos)</span>
+              <div id="a_res_ahorro_neto" class="text-3xl sm:text-4xl font-extrabold mt-1">6.310,45 €</div>
+              <p class="text-xs text-white/80 mt-1">Beneficio financiero real tras restar la comisión de cancelación (<span id="a_res_gastos_inline">75,00 €</span>).</p>
+            </div>
+            <div class="bg-white/10 rounded p-3.5 border border-white/15">
+              <span class="text-xs text-bbva-aqua block">Ahorro bruto intereses</span>
+              <span id="a_res_ahorro_bruto" class="text-xl font-bold text-white">6.385,45 €</span>
+            </div>
+          </div>
+
+          <!-- Comparativa Situación Actual vs Tras Amortización -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Situación Actual -->
+            <div class="bbva-card p-5 border-t-4 border-t-slate-400">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Situación Actual (Antes de cancelar)</h4>
+              <div class="divide-y divide-gray-100 text-sm">
+                <div class="py-2.5 flex justify-between">
+                  <span class="text-slate-600">Meses transcurridos</span>
+                  <span id="a_res_meses_trans" class="font-semibold text-slate-800">46 meses</span>
+                </div>
+                <div class="py-2.5 flex justify-between">
+                  <span class="text-slate-600">Plazo pendiente actual</span>
+                  <span id="a_res_plazo_act" class="font-semibold text-slate-800">194 meses</span>
+                </div>
+                <div class="py-2.5 flex justify-between">
+                  <span class="text-slate-600">Cuota mensual actual</span>
+                  <span id="a_res_cuota_act" class="font-bold text-bbva-navy">848,29 €</span>
+                </div>
+                <div class="py-2.5 flex justify-between">
+                  <span class="text-slate-600">Intereses pendientes actuales</span>
+                  <span id="a_res_int_act" class="font-semibold text-slate-800">39.568,42 €</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Resultados Tras Amortización -->
+            <div class="bbva-card p-5 border-t-4 border-t-bbva-light">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-bbva-medium mb-3">Tras la Amortización Parcial</h4>
+              <div class="divide-y divide-gray-100 text-sm">
+                <div class="py-2.5 flex justify-between">
+                  <span class="text-slate-600">Nuevo capital pendiente</span>
+                  <span id="a_res_nuevo_cap" class="font-semibold text-bbva-navy">110.000,00 €</span>
+                </div>
+                <div class="py-2.5 flex justify-between">
+                  <span class="text-slate-600">Nueva cuota mensual</span>
+                  <span id="a_res_nueva_cuota" class="font-bold text-bbva-green">746,50 €</span>
+                </div>
+                <div class="py-2.5 flex justify-between">
+                  <span class="text-slate-600">Nuevo plazo pendiente</span>
+                  <span id="a_res_nuevo_plazo" class="font-semibold text-bbva-navy">194 meses</span>
+                </div>
+                <div class="py-2.5 flex justify-between">
+                  <span class="text-slate-600">Nuevos intereses pendientes</span>
+                  <span id="a_res_nuevos_int" class="font-semibold text-bbva-medium">34.820,21 €</span>
+                </div>
+                <div class="py-2.5 flex justify-between">
+                  <span class="text-slate-600">Comisión de cancelación</span>
+                  <span id="a_res_gastos" class="font-semibold text-slate-700">75,00 €</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notas -->
+          <div class="bbva-card p-4 bg-slate-50 text-xs text-slate-600 space-y-1">
+            <p class="font-bold text-bbva-navy">Notas de cálculo:</p>
+            <p>• El importe a cancelar se destina íntegramente a reducir capital; la comisión de cancelación se abona aparte.</p>
+            <p id="a_nota_plazo" class="hidden text-bbva-medium font-medium">• En modalidad "Reducir plazo", los decimales en el nuevo plazo indican un último recibo residual de menor importe.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 3: COMPARADOR Y REFINANCIACIÓN DE PRÉSTAMOS       -->
+    <!-- ========================================================= -->
+    <section id="panel-comparador" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-gray-300 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-bbva-medium">Análisis de subrogación / refinanciación</span>
+          <h2 class="text-2xl font-bold text-bbva-navy">Comparador y Refinanciación de Préstamos</h2>
+        </div>
+        <p class="text-xs text-bbva-muted mt-1 sm:mt-0">Compara las condiciones pendientes de tu préstamo actual con nuestra oferta.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- BLOQUE 1: PRÉSTAMO ACTUAL -->
+        <div class="bbva-card p-6 space-y-4 border-t-4 border-t-slate-500">
+          <h3 class="text-base font-bold text-bbva-navy border-b border-gray-200 pb-2.5 flex items-center justify-between">
+            <span>1. Préstamo Actual (Otra Entidad)</span>
+            <span class="text-xs font-normal bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Situación de origen</span>
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bbva-input-group">
+              <label for="cmp_act_inicial">
+                <span>Importe inicial (€)</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Capital nominal concedido originalmente en el otro banco.</span>
+                </span>
+              </label>
+              <input type="number" id="cmp_act_inicial" class="bbva-input" step="500" min="0" value="25000" oninput="calcComparador()">
+            </div>
+
+            <div class="bbva-input-group">
+              <label for="cmp_act_restante">
+                <span>Importe restante actual (€)</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Capital pendiente de amortizar en este momento.</span>
+                </span>
+              </label>
+              <input type="number" id="cmp_act_restante" class="bbva-input" step="500" min="0" value="18500" oninput="calcComparador()">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bbva-input-group">
+              <label for="cmp_act_tin">
+                <span>TIN actual (%)</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Introduce 6,5 para un TIN del 6,5 %.</span>
+                </span>
+              </label>
+              <input type="number" id="cmp_act_tin" class="bbva-input" step="0.05" min="0" value="6.50" oninput="calcComparador()">
+            </div>
+
+            <div class="bbva-input-group">
+              <label for="cmp_act_plazo">
+                <span>Plazo inicial contratado (meses)</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Duración total original en meses (ej. 84 para 7 años).</span>
+                </span>
+              </label>
+              <input type="number" id="cmp_act_plazo" class="bbva-input" step="1" min="1" value="84" oninput="calcComparador()">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bbva-input-group">
+              <label for="cmp_act_f_inicio">
+                <span>Fecha de contratación</span>
+              </label>
+              <input type="date" id="cmp_act_f_inicio" class="bbva-input" value="2024-05-15" oninput="calcComparador()">
+            </div>
+
+            <div class="bbva-input-group">
+              <label for="cmp_act_f_comp">
+                <span>Fecha de comparación</span>
+              </label>
+              <input type="date" id="cmp_act_f_comp" class="bbva-input" value="2026-11-27" oninput="calcComparador()">
+            </div>
+          </div>
+
+          <!-- Resumen préstamo actual -->
+          <div class="bg-slate-50 rounded p-4 border border-slate-200 space-y-2 text-sm mt-2">
+            <div class="flex justify-between">
+              <span class="text-slate-600">Meses transcurridos / restantes:</span>
+              <span class="font-semibold text-slate-800"><span id="cmp_res_trans">30</span> / <span id="cmp_res_restantes" class="text-bbva-navy font-bold">54 meses</span></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Cuota mensual que paga hoy:</span>
+              <span id="cmp_res_cuota_act" class="font-bold text-bbva-navy">396,09 €</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Total pendiente por pagar actual:</span>
+              <span id="cmp_res_tot_pend_act" class="font-semibold text-slate-800">21.388,89 €</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Intereses pendientes actuales:</span>
+              <span id="cmp_res_int_act" class="font-semibold text-slate-800">2.888,89 €</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOQUE 2: NUEVO PRÉSTAMO (NUESTRA OFERTA) -->
+        <div class="bbva-card p-6 space-y-4 border-t-4 border-t-bbva-medium">
+          <h3 class="text-base font-bold text-bbva-navy border-b border-gray-200 pb-2.5 flex items-center justify-between">
+            <span>2. Nuevo Préstamo (Nuestra Oferta)</span>
+            <span class="text-xs font-semibold bg-blue-50 text-bbva-medium px-2 py-0.5 rounded">Propuesta BBVA</span>
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bbva-input-group">
+              <label for="cmp_new_importe">
+                <span>Importe solicitado (€)</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Capital del nuevo préstamo (habitualmente igual o superior al capital restante).</span>
+                </span>
+              </label>
+              <input type="number" id="cmp_new_importe" class="bbva-input" step="500" min="0" value="18500" oninput="calcComparador()">
+            </div>
+
+            <div class="bbva-input-group">
+              <label for="cmp_new_plazo">
+                <span>Plazo nuevo préstamo (meses)</span>
+                <span class="tooltip-trigger">?
+                  <span class="tooltip-box">Duración en meses de nuestra oferta (ej. 60 para 5 años).</span>
+                </span>
+              </label>
+              <input type="number" id="cmp_new_plazo" class="bbva-input" step="1" min="1" value="54" oninput="calcComparador()">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bbva-input-group">
+              <label for="cmp_new_tin">
+                <span>TIN oferta (%)</span>
+              </label>
+              <input type="number" id="cmp_new_tin" class="bbva-input" step="0.05" min="0" value="4.25" oninput="calcComparador()">
+            </div>
+
+            <div class="bbva-input-group">
+              <label for="cmp_new_comision">
+                <span>Com. apertura (%)</span>
+              </label>
+              <input type="number" id="cmp_new_comision" class="bbva-input" step="0.1" min="0" value="0.00" oninput="calcComparador()">
+            </div>
+
+            <div class="bbva-input-group">
+              <label for="cmp_new_gastos">
+                <span>Otros gastos (€)</span>
+              </label>
+              <input type="number" id="cmp_new_gastos" class="bbva-input" step="10" min="0" value="0" oninput="calcComparador()">
+            </div>
+          </div>
+
+          <!-- Resumen nuevo préstamo -->
+          <div class="bg-blue-50/50 rounded p-4 border border-blue-100 space-y-2 text-sm mt-2">
+            <div class="flex justify-between">
+              <span class="text-slate-600">Nueva cuota mensual:</span>
+              <span id="cmp_res_cuota_new" class="font-bold text-bbva-core">376,77 €</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Gastos iniciales (apertura + otros):</span>
+              <span id="cmp_res_gastos_new" class="font-semibold text-slate-800">0,00 €</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Total cuotas nuevo préstamo:</span>
+              <span id="cmp_res_tot_cuotas_new" class="font-semibold text-slate-800">20.345,51 €</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Intereses totales nuevo préstamo:</span>
+              <span id="cmp_res_int_new" class="font-semibold text-slate-800">1.845,51 €</span>
+            </div>
+            <div class="flex justify-between border-t border-blue-200 pt-1.5">
+              <span class="font-medium text-bbva-navy">Coste total (intereses + gastos):</span>
+              <span id="cmp_res_coste_new" class="font-bold text-bbva-navy">1.845,51 €</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOQUE 3: RESULTADO DE LA COMPARACIÓN Y VEREDICTO -->
+      <div class="bbva-card p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-200 pb-4">
+          <div>
+            <h3 class="text-lg font-bold text-bbva-navy">3. Resultado de la Comparación</h3>
+            <p class="text-xs text-bbva-muted">Los valores positivos (+) indican ahorro o ventaja respecto al préstamo actual.</p>
+          </div>
+          <div id="cmp_veredicto_badge" class="px-4 py-2 rounded-md font-bold text-sm bg-bbva-greenBg text-bbva-green border border-bbva-green/30">
+            OPERACIÓN FAVORABLE: Ahorro neto confirmado
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="p-4 rounded border border-gray-200 bg-slate-50">
+            <span class="text-xs text-slate-500 block">Diferencia cuota mensual</span>
+            <span id="cmp_diff_cuota" class="text-xl font-extrabold text-bbva-green mt-1 block">+19,32 €/mes</span>
+            <span class="text-[11px] text-slate-500">Menos cada mes</span>
+          </div>
+
+          <div class="p-4 rounded border border-gray-200 bg-slate-50">
+            <span class="text-xs text-slate-500 block">Diferencia en plazo</span>
+            <span id="cmp_diff_plazo" class="text-xl font-extrabold text-bbva-navy mt-1 block">0 meses</span>
+            <span class="text-[11px] text-slate-500">Duración comparada</span>
+          </div>
+
+          <div class="p-4 rounded border border-gray-200 bg-slate-50">
+            <span class="text-xs text-slate-500 block">Diferencia en intereses</span>
+            <span id="cmp_diff_intereses" class="text-xl font-extrabold text-bbva-green mt-1 block">+1.043,38 €</span>
+            <span class="text-[11px] text-slate-500">Ahorro bruto intereses</span>
+          </div>
+
+          <div class="p-4 rounded border-2 border-bbva-medium bg-blue-50/40">
+            <span class="text-xs font-bold text-bbva-navy block">Ahorro / Sobrecoste neto</span>
+            <span id="cmp_diff_neto" class="text-xl font-extrabold text-bbva-green mt-1 block">+1.043,38 €</span>
+            <span class="text-[11px] text-bbva-medium font-medium">Incluyendo gastos</span>
+          </div>
+
+          <div class="p-4 rounded border border-gray-200 bg-slate-50">
+            <span class="text-xs text-slate-500 block">Dif. desembolso total</span>
+            <span id="cmp_diff_desembolso" class="text-xl font-extrabold text-bbva-green mt-1 block">+1.043,38 €</span>
+            <span class="text-[11px] text-slate-500">Salida total de caja</span>
+          </div>
+        </div>
+
+        <div id="cmp_veredicto_box" class="p-4 rounded-md bg-bbva-greenBg text-bbva-green text-sm flex items-start gap-3">
+          <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+          <div>
+            <p class="font-bold">Conclusión financiera:</p>
+            <p id="cmp_veredicto_texto" class="mt-0.5">El cambio de préstamo genera un ahorro financiero neto positivo, compensando íntegramente los gastos iniciales de la nueva operación.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 4: CALCULADORA DE RENTABILIDAD                    -->
+    <!-- ========================================================= -->
+    <section id="panel-hipoteca" class="tab-panel hidden space-y-6"><div class="border-b border-gray-300 pb-3"><span class="text-xs font-bold uppercase text-bbva-medium">Financiación hipotecaria</span><h1 class="text-2xl font-bold text-bbva-navy">Calculadora de Préstamos Hipotecarios</h1></div><div class="layout"><div><section class="card"><h2>1. Parámetros de la hipoteca</h2><label>Modalidad<select id="hip_mode"><option value="fixed">Tipo fijo</option><option value="variable">Tipo variable</option><option value="mixed">Tipo mixto</option></select></label><div class="grid"><label>Importe solicitado (€)<input id="hip_p" min="1" type="number" value="200000"/></label><label>Plazo total (meses)<input id="hip_n" max="600" min="1" type="number" value="360"/></label><label id="hip_lf">TIN fijo sin bonificar (%)<input id="hip_f" step="any" type="number" value="3.5"/></label><label id="hip_lk">Periodo fijo (meses)<input id="hip_k" type="number" value="60"/></label><label id="hip_le">Euríbor estimado (%)<input id="hip_e" step="any" type="number" value="2.5"/></label><label id="hip_ld">Diferencial (%)<input id="hip_d" step="any" type="number" value="1.5"/></label></div><p class="muted" id="hip_term"></p></section><section class="card"><h2>2. Bonificaciones independientes</h2><b>Vinculación + hogar: −0,50 puntos</b><label>Tipo de vinculación<select id="hip_income"><option value="none">Sin vinculación</option><option selected="" value="salary">Nómina</option><option value="pension">Pensión</option><option value="self">Autónomo</option></select></label><label id="hip_la">Importe mensual (€)<input id="hip_a" type="number" value="1500"/></label><label><input checked="" id="hip_home" type="checkbox"/> Seguro de hogar</label><p id="hip_b1"></p><hr/><b>Protección de pagos (TAR): −0,50 puntos</b><p><label><input checked="" id="hip_tar" type="checkbox"/> Contratación TAR</label></p><label>Capital cubierto (€)<input id="hip_c" type="number" value="100000"/></label><p class="muted" id="hip_coverage"></p><p id="hip_b2"></p><div class="kpi"><small>BONIFICACIÓN TOTAL</small><div class="big" id="hip_bonus"></div></div></section></div><div id="hip_results"></div></div><p class="text-xs text-gray-500">Condiciones facilitadas por el usuario, no verificadas como política comercial BBVA.</p></section>
+<section id="panel-rentabilidad" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-gray-300 pb-3">
+        <div><span class="text-xs font-bold uppercase tracking-wider text-bbva-medium">Rendimiento total y anualizado</span><h2 class="text-2xl font-bold text-bbva-navy">Calculadora de Rentabilidad</h2></div>
+        <p class="text-xs text-bbva-muted">Evalúa el beneficio o pérdida y la rentabilidad equivalente anual.</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bbva-card p-6 space-y-5">
+          <h3 class="text-base font-bold text-bbva-navy border-b border-gray-200 pb-2.5">Datos de entrada</h3>
+          <div class="bbva-input-group"><label for="r_inicial">Importe inicial (€)</label><input type="number" id="r_inicial" class="bbva-input" min="0" step="any" value="10000" oninput="calcRentabilidad()"><p class="text-xs text-slate-500 mt-1">Capital aportado o prestado inicialmente.</p></div>
+          <div class="bbva-input-group"><label for="r_actual">Importe actual (€)</label><input type="number" id="r_actual" class="bbva-input" step="any" value="12000" oninput="calcRentabilidad()"><p class="text-xs text-slate-500 mt-1">Valor actual o importe total recuperado.</p></div>
+          <div class="bbva-input-group"><label for="r_meses">Plazo transcurrido (meses) · Opcional</label><input type="number" id="r_meses" class="bbva-input" min="0" step="any" value="24" oninput="calcRentabilidad()"><p class="text-xs text-slate-500 mt-1">Indícalo para calcular la rentabilidad anualizada.</p></div>
+          <div class="bg-slate-50 border-l-4 border-bbva-medium p-3.5 rounded-r text-xs text-slate-600 space-y-2"><p class="font-bold text-bbva-navy">Fórmulas aplicadas</p><p>Rentabilidad total = (importe actual / importe inicial − 1) × 100</p><p>Rentabilidad anualizada = [(importe actual / importe inicial) ^ (12 / meses) − 1] × 100</p><p>No considera aportaciones intermedias, impuestos ni gastos adicionales.</p></div>
+        </div>
+        <div class="lg:col-span-7 space-y-4">
+          <div class="kpi-highlight rounded-md p-6 shadow-md"><span class="text-xs uppercase tracking-wider text-bbva-aqua font-semibold">Rentabilidad total (%)</span><div id="r_res_pct" class="text-4xl font-extrabold my-2">+20,00 %</div><span id="r_res_estado" class="text-xs text-white/80">Rendimiento positivo</span></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bbva-card p-5 border-t-4 border-t-bbva-medium"><span class="text-xs uppercase font-semibold text-bbva-muted">Beneficio / Pérdida neta (€)</span><div id="r_res_diff" class="text-2xl font-bold text-bbva-green mt-2">+2.000,00 €</div><p class="text-xs text-slate-500 mt-1">Diferencia absoluta entre ambos importes.</p></div>
+            <div class="bbva-card p-5 border-t-4 border-t-bbva-light"><span class="text-xs uppercase font-semibold text-bbva-muted">Rentabilidad anualizada equivalente (%)</span><div id="r_res_anual" class="text-2xl font-bold text-bbva-navy mt-2">+9,54 %</div><p id="r_anual_nota" class="text-xs text-slate-500 mt-1">Rentabilidad equivalente a 12 meses.</p></div>
+          </div>
+          <div class="bbva-card p-5"><h4 class="text-xs font-bold text-bbva-navy uppercase tracking-wider mb-2">Comparativa de capital</h4><div class="h-52 w-full"><canvas id="chartRentabilidad"></canvas></div></div>
+        </div>
+      </div>
+    </section>
+
+  <section id="panel-nominas" class="tab-panel hidden space-y-4"><div class="border-b border-gray-300 pb-3"><span class="text-xs font-bold uppercase text-bbva-medium">Análisis de dos nóminas</span><h2 class="text-2xl font-bold text-bbva-navy">Calculadora de Nóminas</h2></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div class="bbva-card rounded-md p-4"><span class="text-xs font-semibold uppercase">Media ingresos fijos a grabar</span><div id="n_avg_fixed" class="text-2xl font-bold mt-1">—</div></div><div class="bbva-card rounded-md p-4"><span class="text-xs font-semibold uppercase">Media ingresos variables a grabar</span><div id="n_avg_var" class="text-2xl font-bold mt-1">—</div></div><div class="kpi-highlight rounded-md p-4"><span class="text-xs font-semibold uppercase">Media ingresos netos totales</span><div id="n_avg_total" class="text-2xl font-bold mt-1">—</div></div></div><div class="bbva-card p-4"><div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3"><label class="text-xs font-bold">Titular<input id="n_holder" type="text" value=""  class="bbva-input" oninput="calcNominas()"></label><label class="text-xs font-bold">Mes 1<input id="n_month1" type="text" value="JULIO"  class="bbva-input" oninput="calcNominas()"></label><label class="text-xs font-bold">Mes 2<input id="n_month2" type="text" value="JUNIO"  class="bbva-input" oninput="calcNominas()"></label></div><div class="overflow-x-auto"><table class="n-table"><thead><tr><th>Concepto</th><th id="n_head1">Mes 1</th><th id="n_head2">Mes 2</th><th>Netos M1</th><th>Netos M2</th></tr></thead><tbody><tr class="n-section"><td colspan="5">CONCEPTOS FIJOS</td></tr><tr><td>Salario Base</td><td><input id="n_11_1" type="number" value="" step="0.01" min="0" aria-label="Salario Base mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_11_2" type="number" value="" step="0.01" min="0" aria-label="Salario Base mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_11_1" class="n-result">—</td><td id="n_net_11_2" class="n-result">—</td></tr><tr><td>Pagas extra (prorrateadas)</td><td><input id="n_12_1" type="number" value="" step="0.01" min="0" aria-label="Pagas extra (prorrateadas) mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_12_2" type="number" value="" step="0.01" min="0" aria-label="Pagas extra (prorrateadas) mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_12_1" class="n-result">—</td><td id="n_net_12_2" class="n-result">—</td></tr><tr><td>Jefatura/Responsabilidad</td><td><input id="n_13_1" type="number" value="" step="0.01" min="0" aria-label="Jefatura/Responsabilidad mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_13_2" type="number" value="" step="0.01" min="0" aria-label="Jefatura/Responsabilidad mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_13_1" class="n-result">—</td><td id="n_net_13_2" class="n-result">—</td></tr><tr><td>Antigüedad/Trienios...</td><td><input id="n_14_1" type="number" value="" step="0.01" min="0" aria-label="Antigüedad/Trienios... mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_14_2" type="number" value="" step="0.01" min="0" aria-label="Antigüedad/Trienios... mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_14_1" class="n-result">—</td><td id="n_net_14_2" class="n-result">—</td></tr><tr><td>Complemento de destino/puesto/cargo</td><td><input id="n_15_1" type="number" value="" step="0.01" min="0" aria-label="Complemento de destino/puesto/cargo mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_15_2" type="number" value="" step="0.01" min="0" aria-label="Complemento de destino/puesto/cargo mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_15_1" class="n-result">—</td><td id="n_net_15_2" class="n-result">—</td></tr><tr><td>Pensiones/Prestaciones sociales</td><td><input id="n_16_1" type="number" value="" step="0.01" min="0" aria-label="Pensiones/Prestaciones sociales mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_16_2" type="number" value="" step="0.01" min="0" aria-label="Pensiones/Prestaciones sociales mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_16_1" class="n-result">—</td><td id="n_net_16_2" class="n-result">—</td></tr><tr><td>Desempleo</td><td><input id="n_17_1" type="number" value="" step="0.01" min="0" aria-label="Desempleo mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_17_2" type="number" value="" step="0.01" min="0" aria-label="Desempleo mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_17_1" class="n-result">—</td><td id="n_net_17_2" class="n-result">—</td></tr><tr><td>Complemento polivalencia</td><td><input id="n_18_1" type="number" value="" step="0.01" min="0" aria-label="Complemento polivalencia mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_18_2" type="number" value="" step="0.01" min="0" aria-label="Complemento polivalencia mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_18_1" class="n-result">—</td><td id="n_net_18_2" class="n-result">—</td></tr><tr><td>Complemento específico</td><td><input id="n_19_1" type="number" value="" step="0.01" min="0" aria-label="Complemento específico mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_19_2" type="number" value="" step="0.01" min="0" aria-label="Complemento específico mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_19_1" class="n-result">—</td><td id="n_net_19_2" class="n-result">—</td></tr><tr><td>Complemento actividad</td><td><input id="n_20_1" type="number" value="" step="0.01" min="0" aria-label="Complemento actividad mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_20_2" type="number" value="" step="0.01" min="0" aria-label="Complemento actividad mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_20_1" class="n-result">—</td><td id="n_net_20_2" class="n-result">—</td></tr><tr><td>Anticipo a cuenta convenio/Plus convenio</td><td><input id="n_21_1" type="number" value="" step="0.01" min="0" aria-label="Anticipo a cuenta convenio/Plus convenio mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_21_2" type="number" value="" step="0.01" min="0" aria-label="Anticipo a cuenta convenio/Plus convenio mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_21_1" class="n-result">—</td><td id="n_net_21_2" class="n-result">—</td></tr><tr><td><input id="n_label22" type="text" value="" placeholder="Otro concepto" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_22_1" type="number" value="" step="0.01" min="0" aria-label="Otro concepto mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_22_2" type="number" value="" step="0.01" min="0" aria-label="Otro concepto mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_22_1" class="n-result">—</td><td id="n_net_22_2" class="n-result">—</td></tr><tr><td><input id="n_label23" type="text" value="" placeholder="Otro concepto" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_23_1" type="number" value="" step="0.01" min="0" aria-label="Otro concepto mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_23_2" type="number" value="" step="0.01" min="0" aria-label="Otro concepto mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_23_1" class="n-result">—</td><td id="n_net_23_2" class="n-result">—</td></tr><tr class="n-total"><td>TOTAL FIJOS</td><td id="n_fixed_1">—</td><td id="n_fixed_2">—</td><td id="n_fixed_3">—</td><td id="n_fixed_4">—</td></tr><tr class="n-section"><td colspan="5">CONCEPTOS VARIABLES</td></tr><tr><td>Pagas extra (no prorrateadas)</td><td><input id="n_27_1" type="number" value="" step="0.01" min="0" aria-label="Pagas extra (no prorrateadas) mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_27_2" type="number" value="" step="0.01" min="0" aria-label="Pagas extra (no prorrateadas) mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_27_1" class="n-result">—</td><td id="n_net_27_2" class="n-result">—</td></tr><tr><td>Complementos voluntarios/personales/absorbibles/incentivos</td><td><input id="n_28_1" type="number" value="" step="0.01" min="0" aria-label="Complementos voluntarios/personales/absorbibles/incentivos mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_28_2" type="number" value="" step="0.01" min="0" aria-label="Complementos voluntarios/personales/absorbibles/incentivos mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_28_1" class="n-result">—</td><td id="n_net_28_2" class="n-result">—</td></tr><tr><td>Kilometraje/ayuda al desplazamiento</td><td><input id="n_29_1" type="number" value="" step="0.01" min="0" aria-label="Kilometraje/ayuda al desplazamiento mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_29_2" type="number" value="" step="0.01" min="0" aria-label="Kilometraje/ayuda al desplazamiento mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_29_1" class="n-result">—</td><td id="n_net_29_2" class="n-result">—</td></tr><tr><td>Dietas/Comisiones/Beneficios/Producción</td><td><input id="n_30_1" type="number" value="" step="0.01" min="0" aria-label="Dietas/Comisiones/Beneficios/Producción mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_30_2" type="number" value="" step="0.01" min="0" aria-label="Dietas/Comisiones/Beneficios/Producción mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_30_1" class="n-result">—</td><td id="n_net_30_2" class="n-result">—</td></tr><tr><td>Horas extraordinarias</td><td><input id="n_31_1" type="number" value="" step="0.01" min="0" aria-label="Horas extraordinarias mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_31_2" type="number" value="" step="0.01" min="0" aria-label="Horas extraordinarias mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_31_1" class="n-result">—</td><td id="n_net_31_2" class="n-result">—</td></tr><tr><td>Nocturnidad/Guardias/Festivos/Toxicidad</td><td><input id="n_32_1" type="number" value="" step="0.01" min="0" aria-label="Nocturnidad/Guardias/Festivos/Toxicidad mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_32_2" type="number" value="" step="0.01" min="0" aria-label="Nocturnidad/Guardias/Festivos/Toxicidad mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_32_1" class="n-result">—</td><td id="n_net_32_2" class="n-result">—</td></tr><tr><td>Entregas en especie/Vestuario/Quebrantos</td><td><input id="n_33_1" type="number" value="" step="0.01" min="0" aria-label="Entregas en especie/Vestuario/Quebrantos mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_33_2" type="number" value="" step="0.01" min="0" aria-label="Entregas en especie/Vestuario/Quebrantos mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_33_1" class="n-result">—</td><td id="n_net_33_2" class="n-result">—</td></tr><tr><td>Vacaciones/Economatos/Seguros</td><td><input id="n_34_1" type="number" value="" step="0.01" min="0" aria-label="Vacaciones/Economatos/Seguros mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_34_2" type="number" value="" step="0.01" min="0" aria-label="Vacaciones/Economatos/Seguros mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_34_1" class="n-result">—</td><td id="n_net_34_2" class="n-result">—</td></tr><tr><td>Ayudas Vivienda/Hospedaje/Manutención</td><td><input id="n_35_1" type="number" value="" step="0.01" min="0" aria-label="Ayudas Vivienda/Hospedaje/Manutención mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_35_2" type="number" value="" step="0.01" min="0" aria-label="Ayudas Vivienda/Hospedaje/Manutención mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_35_1" class="n-result">—</td><td id="n_net_35_2" class="n-result">—</td></tr><tr><td><input id="n_label36" type="text" value="" placeholder="Otro concepto" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_36_1" type="number" value="" step="0.01" min="0" aria-label="Otro concepto mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_36_2" type="number" value="" step="0.01" min="0" aria-label="Otro concepto mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_36_1" class="n-result">—</td><td id="n_net_36_2" class="n-result">—</td></tr><tr><td><input id="n_label37" type="text" value="" placeholder="Otro concepto" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_37_1" type="number" value="" step="0.01" min="0" aria-label="Otro concepto mes 1" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_37_2" type="number" value="" step="0.01" min="0" aria-label="Otro concepto mes 2" class="bbva-input" oninput="calcNominas()"></td><td id="n_net_37_1" class="n-result">—</td><td id="n_net_37_2" class="n-result">—</td></tr><tr class="n-total"><td>TOTAL VARIABLES</td><td id="n_var_1">—</td><td id="n_var_2">—</td><td id="n_var_3">—</td><td id="n_var_4">—</td></tr><tr class="n-total"><td>TOTAL INGRESOS BRUTOS</td><td id="n_gross_1">—</td><td id="n_gross_2">—</td><td colspan="2"></td></tr><tr><td>RETENCIÓN TOTAL EN IMPORTE (Suma SS, desempleo e IRPF)</td><td><input id="n_ret1" type="number" value="" step="0.01" min="0" class="bbva-input" oninput="calcNominas()"></td><td><input id="n_ret2" type="number" value="" step="0.01" min="0" class="bbva-input" oninput="calcNominas()"></td><td colspan="2"></td></tr><tr class="n-total"><td>% A APLICAR PARA CÁLCULO DE NETOS</td><td id="n_rate_1">—</td><td id="n_rate_2">—</td><td colspan="2"></td></tr></tbody></table></div><p id="n_warning" class="text-xs text-bbva-red mt-2"></p><p class="text-xs text-slate-600 mt-2">Método de la hoja original: retención total / ingresos brutos de cada mes; neto por concepto = bruto × (1 − porcentaje de retención). Media aritmética de dos meses. No calcula retenciones legales.</p></div></section><section id="panel-pias" class="tab-panel hidden space-y-6"><div class="border-b border-gray-300 pb-3"><span class="text-xs font-bold uppercase text-bbva-medium">Plan Individual de Ahorro Sistemático</span><h2 class="text-2xl font-bold text-bbva-navy">Calculadora PIAS</h2></div><div class="grid grid-cols-1 lg:grid-cols-12 gap-6"><div class="lg:col-span-5 bbva-card p-5 space-y-4"><h3 class="font-bold text-bbva-navy">1. Parámetros de ahorro</h3><div class="bbva-input-group"><label for="pias_start">Fecha de contratación</label><input class="bbva-input" id="pias_start" type="date" value="2026-11-16" step="any" oninput="updatePiasEnd()"></div><div class="grid grid-cols-2 gap-3"><div class="bg-slate-50 border-l-4 border-bbva-medium p-3 rounded"><span class="text-xs font-bold text-bbva-navy">Fecha valor</span><div id="pias_value_date" class="font-bold text-bbva-core mt-1">16/11/2026</div></div><div class="bg-slate-50 border-l-4 border-bbva-light p-3 rounded"><span class="text-xs font-bold text-bbva-navy">Fecha de fin de garantía del tipo de interés</span><div id="pias_guarantee_date" class="font-bold text-bbva-core mt-1">31/10/2027</div></div></div><p class="text-xs text-slate-600">El fin de garantía corresponde al último día del mes anterior a la contratación, del año siguiente. El devengo comienza en la fecha valor.</p><div class="bbva-input-group"><label for="pias_initial">Aportación inicial (€)</label><input class="bbva-input" id="pias_initial" type="number" min="0" max="8000" value="8000" step="any" oninput="calcPias()"></div><div class="bbva-input-group"><label for="pias_monthly">Aportación mensual (€)</label><input class="bbva-input" id="pias_monthly" type="number" value="0" step="any" oninput="calcPias()"></div><div class="bbva-input-group"><label for="pias_rate">Tipo de interés anual (%)</label><input class="bbva-input" id="pias_rate" type="number" value="2" step="any" oninput="calcPias()"></div><div class="bbva-input-group"><label for="pias_end">Fecha futura de valoración</label><input class="bbva-input" id="pias_end" type="date" value="2027-10-31" step="any" oninput="calcPias()"></div><p class="text-xs text-slate-600">Límite de 8.000 € por año natural, incluida la aportación inicial. Las mensualidades se reducen o suspenden al alcanzar el límite y se reanudan el año siguiente. Aportaciones mensuales vencidas, rentabilidad efectiva anual constante y capitalización compuesta. La fecha de valoración determina el horizonte exacto.</p></div><div class="lg:col-span-7 space-y-4" id="pias_results" aria-live="polite"></div></div></section></main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-gray-200 mt-12 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-bbva-muted">
+      <div class="flex items-center gap-2">
+        <span class="font-extrabold text-bbva-navy text-sm">BBVA</span>
+        <span>|</span>
+        <span>Simuladores Financieros Interactivos · José Antonio Del Amo</span>
+      </div>
+      <p>Los resultados mostrados tienen carácter meramente informativo y orientativo, y no constituyen oferta vinculante.</p>
+    </div>
+  </footer>
+
+  <!-- LÓGICA DE CÁLCULO FINANCIERO -->
+  <script>
+    let currentTab = 'cuota';
+    let amortModalidad = 'Reducir cuota';
+    let chartCuotaInstance = null;
+    let chartRentInstance = null;
+
+    // Formateadores europeos (es-ES)
+    const fmtEUR = new Intl.NumberFormat('es-ES', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    const fmtNum = new Intl.NumberFormat('es-ES', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    const fmtInt = new Intl.NumberFormat('es-ES', {
+      maximumFractionDigits: 0
+    });
+
+    function getVal(id) {
+      const el = document.getElementById(id);
+      if (!el) return 0;
+      const v = parseFloat(el.value);
+      return isNaN(v) ? 0 : v;
+    }
+
+    // Fórmula financiera PAGO (PMT)
+    function pmt(tinAnualPct, nMeses, capital) {
+      if (nMeses <= 0 || capital <= 0) return 0;
+      const i = (tinAnualPct / 100) / 12;
+      if (i === 0) return capital / nMeses;
+      const factor = Math.pow(1 + i, nMeses);
+      return capital * (i * factor) / (factor - 1);
+    }
+
+    // Fórmula financiera NPER
+    function nper(tinAnualPct, cuota, capital) {
+      if (cuota <= 0 || capital <= 0) return 0;
+      const i = (tinAnualPct / 100) / 12;
+      if (i === 0) return capital / cuota;
+      const inner = 1 - (capital * i) / cuota;
+      if (inner <= 0) return Infinity;
+      return -Math.log(inner) / Math.log(1 + i);
+    }
+
+    // Meses completos entre dos fechas YYYY-MM-DD
+    function diffMonths(dateStr1, dateStr2) {
+      if (!dateStr1 || !dateStr2) return 0;
+      const d1 = new Date(dateStr1 + 'T00:00:00');
+      const d2 = new Date(dateStr2 + 'T00:00:00');
+      if (isNaN(d1) || isNaN(d2) || d2 <= d1) return 0;
+      let months = (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth());
+      if (d2.getDate() < d1.getDate()) {
+        months -= 1;
+      }
+      return Math.max(0, months);
+    }
+
+    // Navegación por pestañas
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel-' + tabId).classList.remove('hidden');
+      document.getElementById('tab-btn-' + tabId).classList.add('active');
+    }
+
+    // ==========================================
+    // 1. CÁLCULO CUOTA DE PRÉSTAMO
+    // ==========================================
+    function calcCuota() {
+      const importe = Math.max(0, getVal('c_importe'));
+      const tin = Math.max(0, getVal('c_tin'));
+      const plazoMeses = Math.max(0, getVal('c_plazo'));
+      const comPct = Math.max(0, getVal('c_comision'));
+      const otrosGastos = Math.max(0, getVal('c_gastos'));
+
+      const numCuotas = Math.round(plazoMeses);
+      const comisionEur = importe * (comPct / 100);
+      const gastosTotales = comisionEur + otrosGastos;
+      const gastosFin = (document.getElementById("c_comision_fin").value === "si" ? comisionEur : 0) + (document.getElementById("c_gastos_fin").value === "si" ? otrosGastos : 0);
+      const gastosIniciales = gastosTotales - gastosFin;
+      const capitalFin = importe + gastosFin;
+      const cuotaMensual = pmt(tin, numCuotas, capitalFin);
+      document.getElementById("c_res_fin").textContent = fmtEUR.format(gastosFin);
+      document.getElementById("c_res_capfin").textContent = fmtEUR.format(capitalFin);
+      const totalCuotas = cuotaMensual * numCuotas;
+      const interesesTotales = Math.max(0, totalCuotas - capitalFin);
+      const costeTotal = interesesTotales + gastosTotales;
+      const desembolsoTotal = totalCuotas + gastosIniciales;
+      const netoRecibido = importe - gastosIniciales;
+
+      document.getElementById('c_res_cuota').textContent = fmtEUR.format(cuotaMensual);
+      document.getElementById('c_res_num_cuotas_badge').textContent = numCuotas + (numCuotas === 1 ? ' cuota' : ' cuotas');
+      document.getElementById('c_res_neto').textContent = fmtEUR.format(netoRecibido);
+      document.getElementById('c_res_cuotas').textContent = fmtInt.format(numCuotas);
+      document.getElementById('c_res_comision').textContent = fmtEUR.format(comisionEur);
+      document.getElementById('c_res_otros').textContent = fmtEUR.format(otrosGastos);
+      document.getElementById('c_res_gastos_tot').textContent = fmtEUR.format(gastosIniciales);
+      document.getElementById('c_res_tot_cuotas').textContent = fmtEUR.format(totalCuotas);
+      document.getElementById('c_res_intereses').textContent = fmtEUR.format(interesesTotales);
+      document.getElementById('c_res_coste_tot').textContent = fmtEUR.format(costeTotal);
+      document.getElementById('c_res_desembolso').textContent = fmtEUR.format(desembolsoTotal);
+
+      // Porcentajes gráfico
+      const totalChart = importe + interesesTotales + gastosTotales;
+      if (totalChart > 0) {
+        document.getElementById('c_pct_cap').textContent = fmtNum.format((importe / totalChart) * 100) + '%';
+        document.getElementById('c_pct_int').textContent = fmtNum.format((interesesTotales / totalChart) * 100) + '%';
+        document.getElementById('c_pct_gas').textContent = fmtNum.format((gastosTotales / totalChart) * 100) + '%';
+      } else {
+        document.getElementById('c_pct_cap').textContent = '0,00%';
+        document.getElementById('c_pct_int').textContent = '0,00%';
+        document.getElementById('c_pct_gas').textContent = '0,00%';
+      }
+
+      updateChartCuota(importe, interesesTotales, gastosTotales);
+    }
+
+    function updateChartCuota(capital, intereses, gastos) {
+      const ctx = document.getElementById('chartCuota').getContext('2d');
+      const dataValues = (capital + intereses + gastos) > 0 ? [capital, intereses, gastos] : [1, 0, 0];
+
+      if (chartCuotaInstance) {
+        chartCuotaInstance.data.datasets[0].data = dataValues;
+        chartCuotaInstance.update();
+        return;
+      }
+
+      chartCuotaInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Capital solicitado', 'Intereses', 'Comisión y gastos'],
+          datasets: [{
+            data: dataValues,
+            backgroundColor: ['#072146', '#1464A5', '#2DCCCD'],
+            borderWidth: 2,
+            borderColor: '#FFFFFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return ' ' + context.label + ': ' + fmtEUR.format(context.raw);
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // ==========================================
+    // 2. CÁLCULO AMORTIZACIÓN ANTICIPADA
+    // ==========================================
+    function setModalidad(mod) {
+      amortModalidad = mod;
+      document.getElementById('btn-mod-cuota').classList.toggle('active', mod === 'Reducir cuota');
+      document.getElementById('btn-mod-plazo').classList.toggle('active', mod === 'Reducir plazo');
+      document.getElementById('a_nota_plazo').classList.toggle('hidden', mod !== 'Reducir plazo');
+      calcAmortizacion();
+    }
+
+    function calcAmortizacion() {
+      const impPendiente = Math.max(0, getVal('a_imp_pendiente'));
+      const fInicio = document.getElementById('a_fecha_inicio').value;
+      const fCalc = document.getElementById('a_fecha_calc').value;
+      const tin = Math.max(0, getVal('a_tin'));
+      const plazoInicial = Math.max(1, Math.round(getVal('a_plazo_inicial')));
+      const cancelar = Math.max(0, getVal('a_cancelar'));
+      const comPct = Math.max(0, getVal('a_comision'));
+
+      // Validaciones
+      const alertBox = document.getElementById('a_alert');
+      const alertMsg = document.getElementById('a_alert_msg');
+      let error = '';
+
+      if (fInicio && fCalc && new Date(fCalc) < new Date(fInicio)) {
+        error = 'La fecha de cancelación debe ser posterior a la fecha de inicio del préstamo.';
+      } else if (cancelar >= impPendiente && impPendiente > 0) {
+        error = 'El importe a cancelar debe ser menor que el importe pendiente actual (para cancelación parcial).';
+      }
+
+      const mesesTrans = diffMonths(fInicio, fCalc);
+      if (!error && mesesTrans >= plazoInicial) {
+        error = 'Los meses transcurridos igualan o superan el plazo inicial del préstamo.';
+      }
+
+      if (error) {
+        alertMsg.textContent = error;
+        alertBox.classList.remove('hidden');
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      const plazoPendActual = Math.max(1, plazoInicial - mesesTrans);
+      const cuotaActual = pmt(tin, plazoPendActual, impPendiente);
+      const interesesPendActuales = Math.max(0, (cuotaActual * plazoPendActual) - impPendiente);
+
+      const nuevoCapital = Math.max(0, impPendiente - cancelar);
+      const gastosCancelacion = cancelar * (comPct / 100);
+
+      let nuevaCuota = 0;
+      let nuevoPlazo = 0;
+      let nuevosIntereses = 0;
+
+      if (amortModalidad === 'Reducir cuota') {
+        nuevoPlazo = plazoPendActual;
+        nuevaCuota = pmt(tin, nuevoPlazo, nuevoCapital);
+        nuevosIntereses = Math.max(0, (nuevaCuota * nuevoPlazo) - nuevoCapital);
+      } else {
+        nuevaCuota = cuotaActual;
+        nuevoPlazo = nper(tin, nuevaCuota, nuevoCapital);
+        if (!isFinite(nuevoPlazo)) nuevoPlazo = plazoPendActual;
+        nuevosIntereses = Math.max(0, (nuevaCuota * nuevoPlazo) - nuevoCapital);
+      }
+
+      const ahorroBruto = Math.max(0, interesesPendActuales - nuevosIntereses);
+      const ahorroNeto = ahorroBruto - gastosCancelacion;
+
+      document.getElementById('a_res_meses_trans').textContent = mesesTrans + ' meses';
+      document.getElementById('a_res_plazo_act').textContent = plazoPendActual + ' meses';
+      document.getElementById('a_res_cuota_act').textContent = fmtEUR.format(cuotaActual);
+      document.getElementById('a_res_int_act').textContent = fmtEUR.format(interesesPendActuales);
+
+      document.getElementById('a_res_nuevo_cap').textContent = fmtEUR.format(nuevoCapital);
+      document.getElementById('a_res_nueva_cuota').textContent = fmtEUR.format(nuevaCuota);
+      document.getElementById('a_res_nuevo_plazo').textContent = (amortModalidad === 'Reducir plazo' ? fmtNum.format(nuevoPlazo) : fmtInt.format(nuevoPlazo)) + ' meses';
+      document.getElementById('a_res_nuevos_int').textContent = fmtEUR.format(nuevosIntereses);
+      document.getElementById('a_res_gastos').textContent = fmtEUR.format(gastosCancelacion);
+      document.getElementById('a_res_gastos_inline').textContent = fmtEUR.format(gastosCancelacion);
+
+      document.getElementById('a_res_ahorro_bruto').textContent = fmtEUR.format(ahorroBruto);
+      document.getElementById('a_res_ahorro_neto').textContent = fmtEUR.format(ahorroNeto);
+    }
+
+    // ==========================================
+    // 3. CÁLCULO COMPARADOR DE PRÉSTAMOS
+    // ==========================================
+    function calcComparador() {
+      // Préstamo actual
+      const actRestante = Math.max(0, getVal('cmp_act_restante'));
+      const actTin = Math.max(0, getVal('cmp_act_tin'));
+      const actPlazoInicial = Math.max(1, Math.round(getVal('cmp_act_plazo')));
+      const fInicio = document.getElementById('cmp_act_f_inicio').value;
+      const fComp = document.getElementById('cmp_act_f_comp').value;
+
+      const mesesTrans = diffMonths(fInicio, fComp);
+      const mesesRestantes = Math.max(1, actPlazoInicial - mesesTrans);
+      const cuotaActual = pmt(actTin, mesesRestantes, actRestante);
+      const totalPendActual = cuotaActual * mesesRestantes;
+      const intPendActuales = Math.max(0, totalPendActual - actRestante);
+
+      document.getElementById('cmp_res_trans').textContent = mesesTrans;
+      document.getElementById('cmp_res_restantes').textContent = mesesRestantes + ' meses';
+      document.getElementById('cmp_res_cuota_act').textContent = fmtEUR.format(cuotaActual);
+      document.getElementById('cmp_res_tot_pend_act').textContent = fmtEUR.format(totalPendActual);
+      document.getElementById('cmp_res_int_act').textContent = fmtEUR.format(intPendActuales);
+
+      // Nuevo préstamo
+      const newImporte = Math.max(0, getVal('cmp_new_importe'));
+      const newPlazo = Math.max(1, Math.round(getVal('cmp_new_plazo')));
+      const newTin = Math.max(0, getVal('cmp_new_tin'));
+      const newComPct = Math.max(0, getVal('cmp_new_comision'));
+      const newOtrosGastos = Math.max(0, getVal('cmp_new_gastos'));
+
+      const nuevaCuota = pmt(newTin, newPlazo, newImporte);
+      const gastosInicialesNew = (newImporte * (newComPct / 100)) + newOtrosGastos;
+      const totalCuotasNew = nuevaCuota * newPlazo;
+      const interesesNew = Math.max(0, totalCuotasNew - newImporte);
+      const costeTotalNew = interesesNew + gastosInicialesNew;
+
+      document.getElementById('cmp_res_cuota_new').textContent = fmtEUR.format(nuevaCuota);
+      document.getElementById('cmp_res_gastos_new').textContent = fmtEUR.format(gastosInicialesNew);
+      document.getElementById('cmp_res_tot_cuotas_new').textContent = fmtEUR.format(totalCuotasNew);
+      document.getElementById('cmp_res_int_new').textContent = fmtEUR.format(interesesNew);
+      document.getElementById('cmp_res_coste_new').textContent = fmtEUR.format(costeTotalNew);
+
+      // Diferencias (+ = ventaja para el cliente)
+      const diffCuota = cuotaActual - nuevaCuota;
+      const diffPlazo = mesesRestantes - newPlazo;
+      const diffIntereses = intPendActuales - interesesNew;
+      const ahorroNeto = intPendActuales - costeTotalNew;
+      const diffDesembolso = totalPendActual - (totalCuotasNew + gastosInicialesNew);
+
+      formatDiffEl('cmp_diff_cuota', diffCuota, ' €/mes', true);
+      formatDiffEl('cmp_diff_plazo', diffPlazo, ' meses', false);
+      formatDiffEl('cmp_diff_intereses', diffIntereses, '', true);
+      formatDiffEl('cmp_diff_neto', ahorroNeto, '', true);
+      formatDiffEl('cmp_diff_desembolso', diffDesembolso, '', true);
+
+      // Veredicto
+      const badge = document.getElementById('cmp_veredicto_badge');
+      const box = document.getElementById('cmp_veredicto_box');
+      const txt = document.getElementById('cmp_veredicto_texto');
+
+      if (ahorroNeto > 1) {
+        badge.className = 'px-4 py-2 rounded-md font-bold text-sm bg-bbva-greenBg text-bbva-green border border-bbva-green/30';
+        badge.textContent = 'OPERACIÓN FAVORABLE: Ahorro neto de ' + fmtEUR.format(ahorroNeto);
+        box.className = 'p-4 rounded-md bg-bbva-greenBg text-bbva-green text-sm flex items-start gap-3';
+        txt.textContent = 'La nueva oferta reduce la carga financiera total. El ahorro en intereses compensa los gastos iniciales y genera un beneficio neto real.';
+      } else if (ahorroNeto < -1) {
+        badge.className = 'px-4 py-2 rounded-md font-bold text-sm bg-bbva-redBg text-bbva-red border border-bbva-red/30';
+        badge.textContent = 'SOBRECOSTE NETO: +' + fmtEUR.format(Math.abs(ahorroNeto));
+        box.className = 'p-4 rounded-md bg-bbva-redBg text-bbva-red text-sm flex items-start gap-3';
+        txt.textContent = 'Con los parámetros introducidos, el nuevo préstamo implica un mayor coste financiero total (intereses + gastos) que mantener el préstamo actual.';
+      } else {
+        badge.className = 'px-4 py-2 rounded-md font-bold text-sm bg-bbva-amberBg text-bbva-amber border border-bbva-amber/30';
+        badge.textContent = 'OPERACIÓN NEUTRA: Coste financiero equivalente';
+        box.className = 'p-4 rounded-md bg-bbva-amberBg text-bbva-amber text-sm flex items-start gap-3';
+        txt.textContent = 'El coste financiero neto de ambas opciones es prácticamente idéntico. Valora la comodidad de la cuota mensual o el plazo.';
+      }
+    }
+
+    function formatDiffEl(id, val, suffix, isCurrency) {
+      const el = document.getElementById(id);
+      const sign = val > 0 ? '+' : '';
+      const formatted = isCurrency ? fmtEUR.format(val) : (sign + fmtInt.format(val) + suffix);
+      el.textContent = isCurrency ? (val > 0 ? '+' + fmtEUR.format(val) : fmtEUR.format(val)) : formatted;
+
+      el.classList.remove('text-bbva-green', 'text-bbva-red', 'text-bbva-navy');
+      if (val > 0.005) {
+        el.classList.add('text-bbva-green');
+      } else if (val < -0.005) {
+        el.classList.add('text-bbva-red');
+      } else {
+        el.classList.add('text-bbva-navy');
+      }
+    }
+
+    // ==========================================
+    // 4. CÁLCULO DE RENTABILIDAD
+    // ==========================================
+    function calcRentabilidad() {
+      const read = id => { const e = document.getElementById(id); return e.value === '' ? NaN : Number(e.value); };
+      const inicial = read('r_inicial'), actual = read('r_actual'), meses = read('r_meses');
+      const valid = Number.isFinite(inicial) && Number.isFinite(actual) && inicial > 0;
+      const diff = actual - inicial, pct = valid ? 100 * (actual / inicial - 1) : NaN;
+      const anual = valid && actual >= 0 && meses > 0 ? 100 * (Math.pow(actual / inicial, 12 / meses) - 1) : NaN;
+      const formatPct = x => Number.isFinite(x) ? (x > 0 ? '+' : '') + fmtNum.format(x) + ' %' : 'N/D';
+      document.getElementById('r_res_pct').textContent = formatPct(pct);
+      document.getElementById('r_res_anual').textContent = formatPct(anual);
+      const d = document.getElementById('r_res_diff');
+      d.textContent = Number.isFinite(diff) ? (diff > 0 ? '+' : '') + fmtEUR.format(diff) : 'N/D';
+      d.className = 'text-2xl font-bold mt-2 ' + (diff > 0 ? 'text-bbva-green' : diff < 0 ? 'text-bbva-red' : 'text-bbva-navy');
+      document.getElementById('r_res_estado').textContent = !valid ? 'Introduce ambos importes y un capital inicial positivo.' : pct > 0 ? 'Plusvalía / Rendimiento positivo' : pct < 0 ? 'Minusvalía / Rendimiento negativo' : 'Sin variación';
+      document.getElementById('r_anual_nota').textContent = !valid ? 'Introduce importes válidos.' : actual < 0 ? 'No definida para un importe actual negativo.' : !(meses > 0) ? 'Introduce un plazo positivo en meses.' : !Number.isFinite(anual) ? 'Resultado fuera de rango.' : 'Rentabilidad equivalente a 12 meses.';
+      updateChartRentabilidad(Number.isFinite(inicial) ? inicial : 0, Number.isFinite(actual) ? actual : 0);
+    }
+
+    function updateChartRentabilidad(inicial, actual) {
+      const ctx = document.getElementById('chartRentabilidad').getContext('2d');
+      const colorActual = actual >= inicial ? '#2DCCCD' : '#B92A45';
+
+      if (chartRentInstance) {
+        chartRentInstance.data.datasets[0].data = [inicial, actual];
+        chartRentInstance.data.datasets[0].backgroundColor = ['#072146', colorActual];
+        chartRentInstance.update();
+        return;
+      }
+
+      chartRentInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Valor Inicial', 'Valor Actual'],
+          datasets: [{
+            label: 'Importe (€)',
+            data: [inicial, actual],
+            backgroundColor: ['#072146', colorActual],
+            borderRadius: 4,
+            barThickness: 48
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  return ' ' + fmtEUR.format(ctx.raw);
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#F1F5F9' },
+              ticks: {
+                font: { size: 11 },
+                callback: function(value) {
+                  return fmtInt.format(value) + ' €';
+                }
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { weight: '600', size: 12 } }
+            }
+          }
+        }
+      });
+    }
+
+    // ==========================================
+    // ACCIONES DE UTILIDAD (EJEMPLOS / LIMPIAR)
+    // ==========================================
+    
+function calcNominas(){
+ const el=id=>document.getElementById(id), put=(id,v)=>el(id).textContent=v, val=id=>Number(el(id).value)||0;
+ const fixed=Array.from({length:13},(_,i)=>i+11), variable=Array.from({length:11},(_,i)=>i+27), all=[...fixed,...variable];
+ let nets=[], errors=[];
+ for(let m=1;m<=2;m++){
+ put('n_head'+m,el('n_month'+m).value||'Mes '+m);
+ const sum=rs=>rs.reduce((s,i)=>s+val('n_'+i+'_'+m),0), f=sum(fixed),v=sum(variable),g=f+v,ret=val('n_ret'+m);
+ const valid=g>0&&ret>=0&&ret<=g&&all.every(i=>val('n_'+i+'_'+m)>=0)&&el('n_ret'+m).value!=='';
+ const rate=valid?ret/g:NaN, fmt=x=>Number.isFinite(x)?fmtEUR.format(x):'—';
+ if(!valid)errors.push('Mes '+m+': introduce ingresos brutos positivos y retención válida (incluido 0).');
+ for(const i of all)put('n_net_'+i+'_'+m,fmt(val('n_'+i+'_'+m)*(1-rate)));
+ for(const [key,x] of [['fixed',f],['var',v]]){put('n_'+key+'_'+m,fmt(x));put('n_'+key+'_'+(m+2),fmt(x*(1-rate)));}
+ put('n_gross_'+m,fmt(g));put('n_rate_'+m,valid?fmtNum.format(rate*100)+' %':'—');nets.push([f*(1-rate),v*(1-rate)]);
+ }
+ const f=(nets[0][0]+nets[1][0])/2,v=(nets[0][1]+nets[1][1])/2;
+ for(const [key,x] of [['fixed',f],['var',v],['total',f+v]])put('n_avg_'+key,Number.isFinite(x)?fmtEUR.format(x):'—');put('n_warning',errors.join(' '));
+}
+function resetNominas(){clearNominas();for(const [id,v] of Object.entries({n_month1:'JULIO',n_month2:'JUNIO',n_11_1:3804.86,n_11_2:3682.13,n_28_1:255.14,n_28_2:377.88,n_ret1:1347.92,n_ret2:1347.93}))document.getElementById(id).value=v;calcNominas();}
+function clearNominas(){document.querySelectorAll('#panel-nominas input').forEach(e=>e.value='');calcNominas();}
+
+function resetCurrentTab() {
+ if(currentTab==='pias'){resetPias();return;}
+ if(currentTab==='hipoteca'){resetHipoteca();return;}
+ if(currentTab==='nominas'){resetNominas();return;}
+      if (currentTab === 'cuota') {
+        document.getElementById('c_importe').value = 15000;
+        document.getElementById('c_tin').value = 5.00;
+        document.getElementById('c_plazo').value = 60;
+        document.getElementById('c_comision').value = 1.00;
+        document.getElementById('c_gastos').value = 150;
+        document.getElementById('c_comision_fin').value = document.getElementById('c_gastos_fin').value = 'no';
+        calcCuota();
+      } else if (currentTab === 'amortizacion') {
+        document.getElementById('a_imp_inicial').value = 150000;
+        document.getElementById('a_imp_pendiente').value = 125000;
+        document.getElementById('a_fecha_inicio').value = '2023-01-15';
+        document.getElementById('a_fecha_calc').value = '2026-11-27';
+        document.getElementById('a_tin').value = 3.50;
+        document.getElementById('a_plazo_inicial').value = 240;
+        document.getElementById('a_cancelar').value = 15000;
+        document.getElementById('a_comision').value = 0.50;
+        setModalidad('Reducir cuota');
+      } else if (currentTab === 'comparador') {
+        document.getElementById('cmp_act_inicial').value = 25000;
+        document.getElementById('cmp_act_restante').value = 18500;
+        document.getElementById('cmp_act_tin').value = 6.50;
+        document.getElementById('cmp_act_plazo').value = 84;
+        document.getElementById('cmp_act_f_inicio').value = '2024-05-15';
+        document.getElementById('cmp_act_f_comp').value = '2026-11-27';
+        document.getElementById('cmp_new_importe').value = 18500;
+        document.getElementById('cmp_new_plazo').value = 54;
+        document.getElementById('cmp_new_tin').value = 4.25;
+        document.getElementById('cmp_new_comision').value = 0.00;
+        document.getElementById('cmp_new_gastos').value = 0;
+        calcComparador();
+      } else if (currentTab === 'rentabilidad') {
+        document.getElementById('r_inicial').value = 10000;
+        document.getElementById('r_actual').value = 12000;
+        document.getElementById('r_meses').value = 24;
+        calcRentabilidad();
+      }
+    }
+
+    function clearCurrentTab() {
+ if(currentTab==='pias'){clearPias();return;}
+ if(currentTab==='hipoteca'){clearHipoteca();return;}
+ if(currentTab==='nominas'){clearNominas();return;}
+      const panel = document.getElementById('panel-' + currentTab);
+      panel.querySelectorAll('input[type="number"]').forEach(inp => inp.value = '');
+      if (currentTab === 'cuota') { document.getElementById('c_comision_fin').value = document.getElementById('c_gastos_fin').value = 'no'; calcCuota(); }
+      if (currentTab === 'amortizacion') calcAmortizacion();
+      if (currentTab === 'comparador') calcComparador();
+      if (currentTab === 'rentabilidad') calcRentabilidad();
+    }
+
+    // Inicialización al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      resetNominas();
+      calcCuota();
+      calcAmortizacion();
+      calcComparador();
+      calcRentabilidad();
+    });
+  </script>
+<script>
+function printCurrentTab() {
+  if (['pias', 'nominas', 'cuota', 'amortizacion', 'hipoteca', 'rentabilidad'].includes(currentTab)) return exportCurrentTabPDF(true);
+  window.print();
+}
+let printWrapper = null;
+window.addEventListener('beforeprint', () => {
+  if (printWrapper) return;
+  const nodes = [...document.querySelectorAll('body > header, body > main, body > footer')];
+  if (!nodes.length) return;
+  const outer = document.createElement('div');
+  const inner = document.createElement('div');
+  inner.id = 'print-sheet';
+  outer.style.cssText = 'width:190mm;overflow:hidden;';
+  inner.style.width = '190mm';
+  nodes[0].before(outer); outer.append(inner); nodes.forEach(n => inner.append(n));
+  const maxHeight = 275 * 96 / 25.4;
+  const height = inner.getBoundingClientRect().height;
+  const scale = Math.min(1, maxHeight / Math.max(1,height));
+  inner.style.transform = 'scale(' + scale + ')';
+  outer.style.height = Math.ceil(height * scale) + 'px';
+  printWrapper = outer;
+});
+window.addEventListener('afterprint', () => {
+  if (!printWrapper) return;
+  [...printWrapper.firstElementChild.children].forEach(n => printWrapper.before(n));
+  printWrapper.remove(); printWrapper = null;
+});
+</script>
+<script>
+async function exportCurrentTabPDF(printMode = false) {
+  const button = document.getElementById('export-pdf-btn');
+  const tab = currentTab;
+  let sheet, printFrame;
+  if (button.disabled) return;
+  button.disabled = true;
+  button.textContent = printMode ? 'Preparando impresión...' : 'Generando PDF...';
+  try {
+    if (!window.html2canvas || !window.jspdf?.jsPDF) throw new Error('No se han podido cargar las bibliotecas PDF. Comprueba la conexión a Internet.');
+    if (document.fonts?.ready) await document.fonts.ready;
+    const panel = document.getElementById('panel-' + tab);
+    const copy = panel.cloneNode(true);
+    copy.querySelectorAll('input, select, textarea').forEach((el, i) => {
+      const original = panel.querySelectorAll('input, select, textarea')[i];
+      const value = document.createElement('div');
+      value.className = 'bbva-input';
+      value.textContent = original.type==='checkbox'?(original.checked?'Sí':'No'):original.tagName==='SELECT'?original.options[original.selectedIndex]?.textContent:original.value || '—';
+      el.replaceWith(value);
+    });
+    copy.querySelectorAll('canvas').forEach((el, i) => {
+      const original = panel.querySelectorAll('canvas')[i];
+      const image = document.createElement('img');
+      image.src = original.toDataURL('image/png');
+      image.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+      el.replaceWith(image);
+    });
+    copy.querySelectorAll('.tooltip-trigger').forEach(el => el.remove());
+    sheet = document.createElement('div');
+    sheet.id = 'pdf-export-sheet';
+    sheet.style.cssText = 'position:absolute;left:-12000px;top:0;width:1100px;background:#F4F4F4;color:#121212;padding:24px;box-sizing:border-box;';
+    const head = document.createElement('div');
+    head.style.cssText = 'background:#072146;color:white;padding:20px 24px;margin-bottom:20px;border-radius:4px;';
+    head.innerHTML = '<strong style="font-size:28px">BBVA</strong><div style="font-size:17px;font-weight:600">Suite de Simuladores Financieros</div>';
+    const foot = document.createElement('div');
+    foot.style.cssText = 'font-size:12px;color:#666;margin-top:20px;border-top:1px solid #D3D3D3;padding-top:12px;';
+    foot.textContent = 'Resultados meramente informativos y orientativos. No constituyen oferta vinculante.';
+    if (tab === 'cuota') {
+      // A4 portrait: stack the input and result areas, keeping internal grids compact.
+      sheet.style.width = '900px';
+      sheet.style.padding = '20px';
+      head.style.padding = '14px 20px';
+      head.style.marginBottom = '14px';
+      const layout = copy.children[1];
+      layout.style.cssText = 'display:grid;grid-template-columns:minmax(0,1fr);gap:14px;';
+      const inputs = layout.children[0], results = layout.children[1];
+      inputs.style.cssText = 'grid-column:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px;';
+      Array.from(inputs.children).forEach(el => {el.style.marginTop='0';});
+      inputs.children[0].style.gridColumn='1 / -1';
+      inputs.children[3].style.gridColumn='1 / -1';
+      inputs.children[4].style.gridColumn='1 / -1';
+      results.style.gridColumn = 'auto';
+      results.style.marginTop = '0';
+      results.children[1].style.marginTop = '14px';
+      copy.querySelector('#c_res_num_cuotas_badge').style.alignSelf = 'center';
+      copy.querySelectorAll('.bbva-card').forEach(el => {el.style.padding='14px';});
+      foot.style.marginTop = '14px';
+    }
+    if (tab === 'amortizacion') {
+      // Shared A4 portrait layout for PDF and direct printing.
+      sheet.style.width = '900px';
+      sheet.style.padding = '20px';
+      head.style.padding = '14px 20px';
+      head.style.marginBottom = '14px';
+      const layout = copy.lastElementChild;
+      layout.style.cssText = 'display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px;';
+      const inputs = layout.children[0], results = layout.children[1];
+      inputs.style.cssText = 'grid-column:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px;';
+      Array.from(inputs.children).forEach(el => {el.style.marginTop='0';});
+      inputs.firstElementChild.style.gridColumn = '1 / -1';
+      inputs.lastElementChild.style.gridColumn = '1 / -1';
+      inputs.querySelectorAll('.grid').forEach(el => {el.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';el.style.gap='10px';});
+      results.style.cssText = 'grid-column:auto;margin-top:0;';
+      Array.from(results.children).forEach((el,i) => {el.style.marginTop=i?'12px':'0';});
+      results.children[1].style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))';
+      results.children[1].style.gap = '12px';
+      copy.querySelectorAll('.bbva-card,.kpi-highlight').forEach(el => {el.style.padding='14px';});
+      copy.querySelectorAll('.bbva-input').forEach(el => {el.style.padding='6px 9px';});
+      foot.style.marginTop = '14px';
+    }
+    if (['hipoteca','rentabilidad','pias'].includes(tab)) {
+      // Compact portrait report, shared by print and PDF.
+      sheet.style.width = '900px';
+      sheet.style.padding = '20px';
+      head.style.padding = '14px 20px';
+      head.style.marginBottom = '14px';
+      foot.style.marginTop = '14px';
+      const layout = copy.children[1];
+      layout.style.cssText = 'display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px;';
+      const inputs = layout.children[0], results = layout.children[1];
+      inputs.style.gridColumn = 'auto';
+      results.style.gridColumn = 'auto';
+      if (tab === 'hipoteca') {
+        inputs.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;';
+        copy.querySelectorAll('.card').forEach(el => {el.style.padding='10px';el.style.margin='6px 0';});
+        copy.querySelectorAll('.grid').forEach(el => {el.style.gap='8px';el.style.marginBottom='6px';});
+        copy.querySelectorAll('.kpi').forEach(el => {el.style.padding='10px';});
+        copy.querySelectorAll('.bbva-input').forEach(el => {el.style.padding='4px 7px';el.style.fontSize='13px';});
+      } else {
+        inputs.style.cssText = 'grid-column:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;';
+        Array.from(inputs.children).forEach(el => {el.style.marginTop='0';});
+        inputs.firstElementChild.style.gridColumn='1 / -1';
+        inputs.lastElementChild.style.gridColumn='1 / -1';
+        if(tab==='pias') inputs.children[2].style.gridColumn='1 / -1';
+        results.style.marginTop='0';
+        Array.from(results.children).forEach((el,i)=>{el.style.marginTop=i?'10px':'0';});
+        copy.querySelectorAll('.bbva-card,.kpi-highlight').forEach(el=>{el.style.padding='12px';});
+        copy.querySelectorAll('.bbva-input').forEach(el=>{el.style.padding='5px 8px';});
+        if(tab==='rentabilidad') {
+          const chart=results.querySelector('img');
+          if(chart) chart.parentElement.style.height='180px';
+        }
+      }
+    }
+    sheet.append(head, copy, foot);
+    document.body.append(sheet);
+    await Promise.all([...sheet.querySelectorAll('img')].map(img => img.decode()));
+    const canvas = await window.html2canvas(sheet, {scale:2, backgroundColor:'#F4F4F4', windowWidth:1200, windowHeight:Math.max(900,sheet.scrollHeight), onclone: doc => {const target=doc.getElementById('pdf-export-sheet');target.style.left='0';target.style.top='0';}});
+    const pdf = new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+    const ratio = Math.min(190/canvas.width,277/canvas.height);
+    const w=canvas.width*ratio,h=canvas.height*ratio;
+    pdf.addImage(canvas.toDataURL('image/png'),'PNG',(210-w)/2,10,w,h);
+    if (!printMode) {
+      pdf.save('BBVA_' + tab + '.pdf');
+    } else {
+      // Same captured image, physical dimensions and margins as the PDF.
+      printFrame = document.createElement('iframe');
+      printFrame.style.cssText = 'position:fixed;left:0;bottom:0;width:0;height:0;border:0;';
+      const printTitle = ({nominas:'Nóminas', pias:'PIAS', cuota:'Cuota de préstamo', amortizacion:'Amortización anticipada', hipoteca:'Préstamos hipotecarios', rentabilidad:'Rentabilidad'})[tab];
+      printFrame.setAttribute('title', 'Impresión ' + printTitle);
+      document.body.appendChild(printFrame);
+      const doc = printFrame.contentDocument;
+      doc.open();
+      doc.write('<!DOCTYPE html><html lang="es"><head><title>BBVA ' + printTitle + '</title><style>@page{size:A4 portrait;margin:10mm}html,body{margin:0;padding:0;width:190mm;background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}img{display:block;margin:0 auto;break-inside:avoid;max-width:100%}</style></head><body></body></html>');
+      doc.close();
+      const image = doc.createElement('img');
+      image.style.width = w + 'mm';
+      image.style.height = h + 'mm';
+      image.src = canvas.toDataURL('image/png');
+      doc.body.appendChild(image);
+      await image.decode();
+      const frame = printFrame;
+      frame.contentWindow.addEventListener('afterprint', () => setTimeout(() => frame.remove(), 0), {once:true});
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+      printFrame = null;
+    }
+  } catch(error) { if(printFrame) printFrame.remove(); alert((printMode ? 'No se ha podido imprimir. ' : 'No se ha podido exportar el PDF. ') + error.message); }
+  finally { if(sheet) sheet.remove(); button.disabled=false; button.textContent='Exportar a PDF'; }
+}
+</script>
+<script>
+const simulationTabs = ['cuota','amortizacion','comparador','hipoteca','rentabilidad','nominas','pias'];
+function simulationFields(tab) {
+  return Array.from(document.getElementById('panel-'+tab).querySelectorAll('input[id], select[id], textarea[id]'));
+}
+function saveSimulation() {
+  const fields = Object.fromEntries(simulationFields(currentTab).map(el=>[el.id,el.type==='checkbox'?String(el.checked):el.value]));
+  const data = {format:'bbva-simulation',version:1,tab:currentTab,mode:amortModalidad,fields,savedAt:new Date().toISOString()};
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href=url; a.download='BBVA_'+currentTab+'_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function validateSimulation(data) {
+  if(!data || data.format!=='bbva-simulation' || data.version!==1 || !simulationTabs.includes(data.tab) || !['Reducir cuota','Reducir plazo'].includes(data.mode) || !data.fields || typeof data.fields!=='object' || Array.isArray(data.fields)) throw new Error('Formato de simulacion no compatible.');
+  const fields=simulationFields(data.tab);
+  if(data.tab==='cuota' && Object.keys(data.fields).length===fields.length-2 && !Object.hasOwn(data.fields,'c_comision_fin') && !Object.hasOwn(data.fields,'c_gastos_fin')) { data.fields.c_comision_fin='no'; data.fields.c_gastos_fin='no'; }
+  if(Object.keys(data.fields).length!==fields.length) throw new Error('Archivo incompleto o incompatible.');
+  for(const el of fields) {
+    const v=data.fields[el.id];
+    if(!Object.prototype.hasOwnProperty.call(data.fields,el.id)||typeof v!=='string'||v.length>10000) throw new Error('Campo no valido: '+el.id);
+    if(el.type==='checkbox'){if(!['true','false'].includes(v))throw new Error('Casilla no válida');continue;}
+    const probe=el.cloneNode(); probe.value=v;
+    if(probe.value!==v || (el.type==='number' && v!=='' && !Number.isFinite(Number(v)))) throw new Error('Valor no valido: '+el.id);
+  }
+  return fields;
+}
+async function recoverSimulation(input) {
+  const file=input.files[0]; input.value=''; if(!file)return;
+  try {
+    if(file.size>1000000)throw new Error('Archivo demasiado grande.');
+    const data=JSON.parse(await file.text()), fields=validateSimulation(data);
+    if(!confirm('Recuperar la simulacion guardada? Se sustituiran los datos de esa calculadora.'))return;
+    for(const el of fields){if(el.type==='checkbox')el.checked=data.fields[el.id]==='true';else el.value=data.fields[el.id];}
+    switchTab(data.tab);
+    if(data.tab==='amortizacion')setModalidad(data.mode);
+    else ({cuota:calcCuota,comparador:calcComparador,rentabilidad:calcRentabilidad,nominas:calcNominas,hipoteca:calcHipoteca,pias:calcPias})[data.tab]();
+  } catch(e) {alert('No se ha podido recuperar la simulacion. '+e.message);}
+}
+</script>
+<script>(()=>{
+const $=id=>document.getElementById(id), ids=['hip_mode','hip_p','hip_n','hip_f','hip_k','hip_e','hip_d','hip_income','hip_a','hip_home','hip_tar','hip_c'],defaults=Object.fromEntries(ids.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]));const v=id=>$(id).value.trim()===''?NaN:Number($(id).value),eur=x=>x.toLocaleString('es-ES',{style:'currency',currency:'EUR'}),pct=x=>x.toFixed(2).replace('.',',')+' %';function pmt(p,r,n){let i=r/1200;return i===0?p/n:p*i/-Math.expm1(-n*Math.log1p(i))}function scenario(p,n,r,s,k){let q=pmt(p,r,n),bal=p;for(let j=0;j<k;j++)bal=bal*(1+r/1200)-q;bal=Math.max(0,bal);let q2=k<n?pmt(bal,s,n-k):q,total=q*k+q2*(n-k);return {q,bal,q2,total,int:total-p}}function calc(){let mode=$('hip_mode').value,p=v('hip_p'),n=v('hip_n'),k=mode==='mixed'?v('hip_k'):n,inc=$('hip_income').value; $('hip_lf').hidden=mode==='variable';$('hip_lk').hidden=mode!=='mixed';$('hip_le').hidden=$('hip_ld').hidden=mode==='fixed';$('hip_la').hidden=!['salary','pension'].includes(inc);$('hip_c').disabled=!$('hip_tar').checked;let b1=(inc==='self'||inc==='salary'&&v('hip_a')>=600||inc==='pension'&&v('hip_a')>=300)&&$('hip_home').checked,b2=p>0&&$('hip_tar').checked&&v('hip_c')>=p/2,b=(b1?0.5:0)+(b2?0.5:0);for(let [id,ok] of [['hip_b1',b1],['hip_b2',b2]]){$(id).textContent=ok?'Cumple las condiciones':'No cumple las condiciones';$(id).className=ok?'green':'red'}$('hip_coverage').textContent=p>0?'Cobertura mínima: '+eur(p/2)+(Number.isFinite(v('hip_c'))?' · Cobertura actual: '+pct(v('hip_c')/p*100):''):'';$('hip_bonus').textContent=b.toFixed(2).replace('.',',')+' puntos';$('hip_term').textContent=Number.isInteger(n)&&n>0?Math.floor(n/12)+' años y '+n%12+' meses':'';let r=mode==='variable'?v('hip_e')+v('hip_d'):v('hip_f'),s=mode==='mixed'?v('hip_e')+v('hip_d'):r;if(![p,n,k,r,s].every(Number.isFinite)||p<=0||!Number.isInteger(n)||n<1||n>600||!Number.isInteger(k)||k<1||mode==='mixed'&&k>=n||r<0||s<0||r>100||s>100){$('hip_results').innerHTML='<div class="card red">Introduce capital, plazo y tipos válidos. El tramo fijo debe ser inferior al plazo total en modalidad mixta.</div>';return}let rb=Math.max(0,r-b),sb=Math.max(0,s-b),x=scenario(p,n,r,s,k),y=scenario(p,n,rb,sb,k);let row=(l,a,b)=>`<tr><td>${l}</td><td>${a}</td><td><b>${b}</b></td></tr>`;$('hip_results').innerHTML=`<div class="grid"><div class="kpi"><small>CUOTA SIN BONIFICAR</small><div class="big">${eur(x.q)}</div>${pct(r)}</div><div class="kpi"><small>CUOTA BONIFICADA</small><div class="big">${eur(y.q)}</div>${pct(rb)}</div></div><section class="card"><h2>Ahorro estimado</h2><div class="grid"><div>Ahorro mensual inicial<div class="big green">${eur(x.q-y.q)}</div></div><div>Ahorro total en intereses<div class="big green">${eur(x.int-y.int)}</div></div></div></section><section class="card"><h2>3. Comparativa financiera</h2><table><tr><th>Concepto</th><th>Sin bonificar</th><th>Bonificada</th></tr>${row('TIN inicial',pct(r),pct(rb))}${row('Cuota inicial',eur(x.q),eur(y.q))}${mode==='mixed'?row('Capital pendiente tras tramo fijo',eur(x.bal),eur(y.bal))+row('TIN variable',pct(s),pct(sb))+row('Cuota variable',eur(x.q2),eur(y.q2)):''}${row('Intereses totales',eur(x.int),eur(y.int))}${row('Total a devolver',eur(x.total),eur(y.total))}</table><h2>Composición del desembolso</h2>${[x,y].map((z,i)=>`<p>${i?'Bonificada':'Sin bonificar'}</p><div style="display:flex;height:18px;width:${100*z.total/Math.max(x.total,y.total)}%"><div style="background:#072146;width:${100*p/z.total}%"></div><div style="background:#2dcccd;flex:1"></div></div>`).join('')}<p class="muted">Azul: capital · Turquesa: intereses</p></section><section class="card muted"><b>Supuestos metodológicos</b><p>Sistema francés, pagos mensuales. Euríbor constante, bonificaciones mantenidas y aplicadas a ambos tramos. Suelo provisional del TIN: 0 %. No incluye primas, comisiones, gastos ni TAE. El ahorro indicado es exclusivamente de intereses.</p></section>`}function apply(data){ids.forEach(id=>{if($(id).type==='checkbox')$(id).checked=data[id];else $(id).value=data[id]});calc()}function reset(){apply(defaults)}function clearForm(){apply(Object.fromEntries(ids.map(id=>[id,$(id).type==='checkbox'?false:id==='hip_mode'?'fixed':id==='hip_income'?'none':''])))};ids.forEach(id=>$(id).addEventListener("input",calc));ids.forEach(id=>$(id).addEventListener("change",calc));window.calcHipoteca=calc;window.resetHipoteca=reset;window.clearHipoteca=clearForm;calc();})();</script><script>
+const piasIds=['start','initial','monthly','rate','end'];
+function piasEl(k){return document.getElementById('pias_'+k)}
+function piasDate(y,m,d){return new Date(Date.UTC(y,m,d))}
+function piasGuarantee(start){return piasDate(start.getUTCFullYear()+1,start.getUTCMonth(),0)}
+function updatePiasEnd(){const start=new Date(piasEl("start").value+"T00:00:00Z");piasEl("end").value=Number.isFinite(+start)?piasGuarantee(start).toISOString().slice(0,10):"";calcPias()}
+function piasAnniversary(start,n){const y=start.getUTCFullYear(),m=start.getUTCMonth()+n,d=start.getUTCDate();return piasDate(y,m,Math.min(d,piasDate(y,m+1,0).getUTCDate()))}
+function piasProjection(start,end,initial,monthly,rate){let n=(end.getUTCFullYear()-start.getUTCFullYear())*12+end.getUTCMonth()-start.getUTCMonth();if(piasAnniversary(start,n)>end)n--;let prev=piasAnniversary(start,n),next=piasAnniversary(start,n+1),fraction=(end-prev)/(next-prev),logRate=Math.log1p(rate/100)/12,total=initial,paid=initial,count=0,limited=false;let annual=new Map([[start.getUTCFullYear(),initial]]);for(let j=1;j<=n;j++){let y=piasAnniversary(start,j).getUTCFullYear(),used=annual.get(y)||0,amount=Math.min(monthly,Math.max(0,8000-used));if(amount<monthly)limited=true;if(amount>0)count++;annual.set(y,used+amount);paid+=amount;total=total*Math.exp(logRate)+amount;}total*=Math.exp(logRate*fraction);return {n,fraction,total,paid,annual,count,limited}}
+function calcPias(){const out=piasEl('results'),val=k=>piasEl(k).value, start=new Date(val('start')+'T00:00:00Z'),end=new Date(val('end')+'T00:00:00Z'),a=Number(val('initial')),m=Number(val('monthly')),r=Number(val('rate'));const dateFmt=d=>Number.isFinite(+d)?d.toLocaleDateString('es-ES',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}):'—';piasEl('value_date').textContent=dateFmt(start);piasEl('guarantee_date').textContent=dateFmt(piasGuarantee(start));if(piasIds.some(k=>!val(k))||!Number.isFinite(+start)||!Number.isFinite(+end)||end<start||end.getUTCFullYear()-start.getUTCFullYear()>100||![a,m,r].every(Number.isFinite)||a<0||a>8000||m<0||r<=-100||r>100){out.innerHTML='<div class="bbva-card p-4 text-bbva-red">Introduce fechas e importes válidos (aportación inicial máxima: 8.000 €), un horizonte de hasta 100 años y una rentabilidad superior a −100 % y no superior a 100 %.</div>';return}const z=piasProjection(start,end,a,m,r),gain=z.total-z.paid,eur=x=>fmtEUR.format(x),pct=x=>fmtNum.format(x)+' %',row=(l,v)=>`<div class="flex justify-between gap-3 py-2 border-b border-gray-100"><span>${l}</span><b>${v}</b></div>`,warnings=[];if(z.limited)warnings.push('Aportaciones mensuales ajustadas al límite de 8.000 € por año natural. Se reanudan el año siguiente.');if(z.paid>240000)warnings.push('Se supera el límite acumulado de 240.000 €.');if(end<=piasAnniversary(start,60))warnings.push('No se supera la antigüedad de cinco años desde la primera prima.');if(end>piasGuarantee(start))warnings.push("La valoración supera el fin de garantía: el tipo posterior es una hipótesis, no está garantizado.");let scale=Math.max(z.total,z.paid,1);out.innerHTML=`<div class="kpi-highlight rounded-md p-5"><span class="text-xs uppercase text-bbva-aqua">Capital final estimado</span><div class="text-4xl font-extrabold mt-2">${eur(z.total)}</div></div><div class="grid grid-cols-2 gap-3"><div class="bbva-card p-4"><span class="text-xs">Capital aportado</span><div class="text-xl font-bold text-bbva-core">${eur(z.paid)}</div></div><div class="bbva-card p-4"><span class="text-xs">Beneficio / pérdida estimada</span><div class="text-xl font-bold ${gain>=0?'text-bbva-green':'text-bbva-red'}">${eur(gain)}</div></div></div><div class="bbva-card p-5 text-sm"><h3 class="font-bold text-bbva-navy mb-2">2. Desglose de la proyección</h3>${row('Plazo transcurrido',Math.floor(z.n/12)+' años y '+z.n%12+' meses'+(z.fraction>0?' + fracción de mes':''))}${row('Número de aportaciones mensuales efectivas',z.count)}${row('Aportaciones periódicas efectivas',eur(z.paid-a))}${row('Rentabilidad acumulada sobre aportaciones',z.paid?pct(gain/z.paid*100):'N/D')}<h4 class="font-bold mt-4">Comparativa de capital</h4>${[['Aportado',z.paid,'#004481'],['Capital final',z.total,'#2DCCCD']].map(([l,v,c])=>`<div class="mt-2">${l}<div style="height:18px;background:${c};width:${100*v/scale}%;border-radius:3px"></div></div>`).join('')}</div>${warnings.length?'<div class="bbva-card p-3 text-bbva-amber text-xs">'+warnings.join('<br>')+'</div>':''}<p class="text-xs text-slate-600">Estimación no garantizada, antes de gastos e impuestos. Se proyecta el tipo indicado desde la fecha valor; después del fin de garantía se mantiene únicamente como hipótesis de simulación. Los límites se comprueban únicamente para las aportaciones simuladas; no incluye otros PIAS. No calcula renta vitalicia ni valida requisitos fiscales completos.</p>`}
+function resetPias(){const start=piasDate(2026,10,16);const values=[start.toISOString().slice(0,10),'8000','0','2',piasGuarantee(start).toISOString().slice(0,10)];piasIds.forEach((k,i)=>piasEl(k).value=values[i]);calcPias()}
+function clearPias(){piasIds.forEach(k=>piasEl(k).value='');calcPias()}
+resetPias();
+</script></body>
+</html>
